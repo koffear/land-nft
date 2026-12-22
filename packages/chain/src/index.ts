@@ -28,3 +28,4 @@ export {
   signGatewayRequest,
   verifyGatewayRequest,
 } from './gateway-signature.js';
+export { type JsonArg, type TxRequest, reviveArgs, toJsonArg } from './tx-request.js';

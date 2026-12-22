@@ -30,7 +30,20 @@ export const LEGAL_RULES = [
   {
     code: 'AML_THRESHOLDS',
     citation: 'Giá trị minh họa, cần đối chiếu',
-    params: { illustrative: true, large_transaction_vnd: '400000000' },
+    params: {
+      illustrative: true,
+      large_transaction_vnd: '400000000',
+      frequent_window_days: '30',
+      frequent_deal_count: '3',
+      price_deviation_ratio: '0.5',
+      reference_price_per_m2: { ODT: '50000000', ONT: '10000000', CLN: '2000000' },
+    },
+    effective: '[2026-01-01,)',
+  },
+  {
+    code: 'DATA_SUBJECT_RESPONSE',
+    citation: 'Giá trị minh họa, cần đối chiếu',
+    params: { illustrative: true, response_days: '30' },
     effective: '[2026-01-01,)',
   },
 ] as const;

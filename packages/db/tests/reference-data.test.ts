@@ -1,6 +1,7 @@
 import { ROLES, ROLE_CODES } from '@land/domain';
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
+import { LEGAL_RULES } from '../seeds/legal-rules.js';
 import { seedReferenceData } from '../src/seed.js';
 import { createWorld, insertParcel, insertRestriction } from './fixtures.js';
 import { createTestDatabase } from './test-database.js';
@@ -18,7 +19,7 @@ describe('seed', () => {
       ROLES.LAND_OFFICER.onchain.map(({ contract, role }) => `${contract}.${role}`),
     );
     const rules = await db.selectFrom('legal_rules').select('code').execute();
-    expect(rules).toHaveLength(5);
+    expect(rules).toHaveLength(LEGAL_RULES.length);
   });
 
   it('picks TRANSFER_CONDITIONS by date, switching on 2027-07-01', async () => {

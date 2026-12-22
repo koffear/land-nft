@@ -272,7 +272,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
   });
 
   it('đối soát không thấy lệch sau kịch bản', async () => {
-    expect(await reconcile(indexerFor(primary))).toBe(0);
+    expect(await reconcile(indexerFor(primary), blockAfterStep.at(-1) ?? 0n)).toBe(0);
   });
 
   it('ghi UNMATCHED_EVENT cho lệnh gọi thẳng hợp đồng và chạy tiếp', async () => {

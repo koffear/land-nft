@@ -1,6 +1,7 @@
 import { repoRoot } from './repo-paths.js';
 import { generateDatabaseTypes } from '@land/db/dev';
 import { checkAbiSync } from './wiring/abi-sync.js';
+import { checkApiRoutes } from './wiring/api-routes.js';
 import { checkEnumSync } from './wiring/enum-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
 import { checkEventCoverage } from './wiring/event-coverage.js';
@@ -37,6 +38,11 @@ const checks: WiringCheck[] = [
         ? []
         : [`${output.split('\n').at(-1) ?? output} — chạy pnpm --filter @land/db codegen`];
     },
+  },
+  {
+    code: 'W07',
+    title: 'Mỗi route API có trong openapi.json, có khai báo quyền và có test',
+    run: checkApiRoutes,
   },
   {
     code: 'W10',

@@ -25,3 +25,11 @@ export {
   changePayloadSchema,
   holdingSchema,
 } from './change-payload.js';
+export {
+  CONTRACT_ERRORS,
+  type ContractErrorName,
+  DOMAIN_ERRORS,
+  DomainError,
+  type DomainErrorCode,
+} from './errors.js';
+export * from './api.js';

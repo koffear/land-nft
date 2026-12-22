@@ -45,6 +45,77 @@ export const SAMPLE_CITIZENS: readonly SampleCitizen[] = [
     dateOfBirth: '1975-05-05',
     address: 'Số 4 Đường Mẫu, Phường Mẫu',
   },
+  // Officers sign in through the same VNeID; their roles come from staff_assignments, not from here.
+  {
+    id: 'land-officer',
+    idNumber: 'DEMO000000011',
+    fullName: 'Cán bộ Thụ lý Mẫu',
+    dateOfBirth: '1985-06-11',
+    address: 'Trụ sở Mẫu số 11',
+  },
+  {
+    id: 'land-approver',
+    idNumber: 'DEMO000000012',
+    fullName: 'Cán bộ Ký duyệt Mẫu',
+    dateOfBirth: '1985-06-12',
+    address: 'Trụ sở Mẫu số 12',
+  },
+  {
+    id: 'notary',
+    idNumber: 'DEMO000000013',
+    fullName: 'Công chứng viên Mẫu',
+    dateOfBirth: '1985-06-13',
+    address: 'Trụ sở Mẫu số 13',
+  },
+  {
+    id: 'tax-officer',
+    idNumber: 'DEMO000000014',
+    fullName: 'Cán bộ Thuế Mẫu',
+    dateOfBirth: '1985-06-14',
+    address: 'Trụ sở Mẫu số 14',
+  },
+  {
+    id: 'escrow-bank',
+    idNumber: 'DEMO000000015',
+    fullName: 'Nhân viên Ngân hàng Ký quỹ Mẫu',
+    dateOfBirth: '1985-06-15',
+    address: 'Trụ sở Mẫu số 15',
+  },
+  {
+    id: 'mortgage-bank',
+    idNumber: 'DEMO000000016',
+    fullName: 'Nhân viên Ngân hàng Thế chấp Mẫu',
+    dateOfBirth: '1985-06-16',
+    address: 'Trụ sở Mẫu số 16',
+  },
+  {
+    id: 'enforcer',
+    idNumber: 'DEMO000000017',
+    fullName: 'Chấp hành viên Mẫu',
+    dateOfBirth: '1985-06-17',
+    address: 'Trụ sở Mẫu số 17',
+  },
+  {
+    id: 'arbiter',
+    idNumber: 'DEMO000000018',
+    fullName: 'Trọng tài viên Mẫu',
+    dateOfBirth: '1985-06-18',
+    address: 'Trụ sở Mẫu số 18',
+  },
+  {
+    id: 'admin',
+    idNumber: 'DEMO000000019',
+    fullName: 'Quản trị viên Mẫu',
+    dateOfBirth: '1985-06-19',
+    address: 'Trụ sở Mẫu số 19',
+  },
+  {
+    id: 'auditor',
+    idNumber: 'DEMO000000020',
+    fullName: 'Kiểm toán viên Mẫu',
+    dateOfBirth: '1985-06-20',
+    address: 'Trụ sở Mẫu số 20',
+  },
 ];
 
 export interface SampleParcel {

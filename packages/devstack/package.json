@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@land/chain": "workspace:*",
-    "@land/db": "workspace:*"
+    "@land/db": "workspace:*",
+    "@land/domain": "workspace:*",
+    "kubo": "0.43.2",
+    "viem": "~2.58.14"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

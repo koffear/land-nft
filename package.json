@@ -7,6 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "dev": "pnpm --filter @land/tools dev",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,7 +21,7 @@
     "verify": "pnpm check && pnpm test && pnpm build",
     "infra:up": "pnpm --filter @land/tools swarm-key && docker compose --env-file .env -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
-    "generate": "pnpm --filter @land/contracts abi"
+    "generate": "pnpm --filter @land/contracts abi && pnpm --filter @land/api generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

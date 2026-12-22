@@ -104,9 +104,35 @@ Chưa chạy:
 - Indexer và mock-gateway chạy như tiến trình dài (`pnpm dev`): chưa có `pnpm dev`, làm ở giai đoạn 4 khi có API.
 - Callback của mock-gateway tới API thật: API chưa có; test dùng máy chủ nhận giả có kiểm chữ ký.
 
+## Giai đoạn 4. API — xong ngày 22/12/2026
+
+Đã làm:
+
+- `apps/api` (NestJS 12, ESM): 20 module theo prompt 9.1, mỗi module có controller, service, repository. 60 route; route nào không khai báo `@Public`, `@Authenticated`, `@Roles` hay `@Hmac` thì ứng dụng không khởi động. Lỗi theo RFC 9457 với `code` ổn định, phân trang con trỏ, `Idempotency-Key`, CSRF hai lớp cookie, giới hạn tần suất, `x-request-id`.
+- Đăng nhập VNeID qua mock-gateway, gắn ví bằng EIP-4361 (nonce dùng một lần), phiên trong cookie `HttpOnly`. Dữ liệu cá nhân mã hóa theo trường; tài liệu mã hóa rồi lưu IPFS, tải về thì kiểm tra lại dấu vân tay. Mỗi lần đọc dữ liệu cá nhân ghi `audit_logs` kèm mục đích.
+- Giao dịch chuỗi theo `TxRequest` (T20). Ngân hàng qua `chain_outbox` (T27). Thuế lấy tỷ lệ từ `legal_rules` theo ngày; số tiền phải nộp lấy từ thông báo thuế, còn ước tính thì ghi rõ là ước tính.
+- `docs/openapi.json` sinh từ schema Zod (`pnpm generate`); W07 trong `pnpm check:wiring`.
+- `@land/devstack`: `startStack` chạy cả hệ thống (T19), `buildWorld` tạo 8 tổ chức, 10 cán bộ mẫu có ví trên chuỗi và tài khoản ngân hàng mẫu. `pnpm dev`.
+- Sửa trong lúc test: callback VNeID trả 500 khi cookie trạng thái bị sửa (nay về trang đăng nhập); đối soát báo lệch giả khi chuỗi chạy trước indexer (T30).
+- Chỗ khác đặc tả: T19–T31.
+
+Lệnh đã chạy:
+
+| Lệnh                                                                                        | Kết quả                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                                                | Đạt: lint, format, typecheck, deps (0 vi phạm, 234 module), knip, W01, W02, W04, W05, W07, W10, W12                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `pnpm --filter @land/api test` (PostgreSQL, Hardhat, Kubo, mock-gateway, indexer, API thật) | 106/106. Ma trận quyền: 60 route × khách, người dân, 10 cán bộ. Luồng bán trọn vẹn tới quyết toán và chi trả qua ngân hàng; tự duyệt bị chặn (`SAME_PERSON`); tra cứu công khai không lộ tên, ví, giá, loại hạn chế; hủy hợp đồng đã công chứng; tranh chấp tiếp tục rồi chia tiền; quy hoạch bắt xác nhận đã đọc; từ chối đăng ký hoàn tiền; thế chấp cần cam kết giải chấp; kê biên chặn rồi gỡ; chia sẻ hồ sơ hết lượt, thu hồi, rút đồng ý; tài liệu bị sửa thì từ chối; khôi phục ví sau thời gian chờ; yêu cầu xóa dữ liệu; AML; nhật ký kiểm toán; callback HMAC sai chữ ký |
+| `pnpm test`                                                                                 | Đạt toàn bộ: domain 13, chain 13, db 52, devstack 2, contracts 115, mock-gateway 11, indexer 7, tools 17, api 106                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `pnpm dev`                                                                                  | API trả `GET /public/parcels` và chuyển hướng VNeID trên cổng 3000; mock-gateway trên cổng 4100                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+Chưa chạy:
+
+- Dừng `pnpm dev` bằng Ctrl+C trong terminal tương tác: lúc kiểm tra, tiến trình bị `timeout` giết cứng nên các tiến trình con còn chạy và phải dừng tay.
+- Giới hạn tần suất trên API đang chạy thật: chỉ có unit test (T22).
+
 ## Việc tiếp theo
 
-Giai đoạn 4: API NestJS theo thứ tự auth, định danh, thửa đất, giao dịch, công chứng, thuế, đăng ký, còn lại; ma trận quyền, `docs/openapi.json`, W07; `pnpm dev`.
+Giai đoạn 5: web (tra cứu, giao dịch, cổng cán bộ, quản trị), dùng skill ui-ux-pro-max; test web, kiểm tra ở 360 px và 1280 px, W03, W09. `@land/chain` cần lối vào chạy được trong trình duyệt (`hashing.ts`, `gateway-signature.ts` dùng `node:crypto`). Hardhat trong `pnpm dev` cần cổng cố định để ví trình duyệt kết nối.
 
 ## Trở ngại đã biết
 

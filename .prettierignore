@@ -4,3 +4,4 @@ pnpm-lock.yaml
 **/artifacts
 **/cache
 **/*.generated.ts
+docs/openapi.json

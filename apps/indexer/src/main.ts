@@ -41,7 +41,7 @@ for (;;) {
     const transactions = await syncTo(indexer, head);
     if (transactions > 0) log('info', 'Đã đồng bộ', { head: head.toString(), transactions });
     if (Date.now() - lastReconcile >= env.INDEXER_RECONCILE_INTERVAL_MS) {
-      const mismatches = await reconcile(indexer);
+      const mismatches = await reconcile(indexer, head);
       lastReconcile = Date.now();
       log(mismatches > 0 ? 'error' : 'info', 'Đối soát xong', { mismatches });
     }

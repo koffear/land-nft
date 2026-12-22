@@ -30,6 +30,10 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-empty-function': 'error',
+      // NestJS and Node type plain option bags as classes (NestApplicationOptions, IncomingMessage).
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+      // A NestJS module is a decorated empty class by design.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/no-floating-promises': [
         'error',

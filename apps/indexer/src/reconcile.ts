@@ -13,7 +13,10 @@ interface Comparison {
   sourceValue: string;
 }
 
-async function compareParcels({ db, client, deployment }: Indexer): Promise<Comparison[]> {
+async function compareParcels(
+  { db, client, deployment }: Indexer,
+  blockNumber: bigint,
+): Promise<Comparison[]> {
   const parcels = await db
     .selectFrom('parcels')
     .select(['id', 'token_id', 'record_hash'])
@@ -25,8 +28,8 @@ async function compareParcels({ db, client, deployment }: Indexer): Promise<Comp
     const tokenId = BigInt(parcel.token_id ?? 0);
     const registry = { address: deployment.contracts.LandRegistry, abi: landRegistryAbi } as const;
     const [owner, onchain] = await Promise.all([
-      client.readContract({ ...registry, functionName: 'ownerOf', args: [tokenId] }),
-      client.readContract({ ...registry, functionName: 'parcelOf', args: [tokenId] }),
+      client.readContract({ ...registry, functionName: 'ownerOf', args: [tokenId], blockNumber }),
+      client.readContract({ ...registry, functionName: 'parcelOf', args: [tokenId], blockNumber }),
     ]);
     const holder = await db
       .selectFrom('holdings')
@@ -71,11 +74,15 @@ async function compareParcels({ db, client, deployment }: Indexer): Promise<Comp
 }
 
 /** Receipts in circulation must equal funds frozen at the bank minus funds already paid out. */
-async function compareBankBalance({ db, client, deployment }: Indexer): Promise<Comparison> {
+async function compareBankBalance(
+  { db, client, deployment }: Indexer,
+  blockNumber: bigint,
+): Promise<Comparison> {
   const supply = await client.readContract({
     address: deployment.contracts.VNDSettlementToken,
     abi: vndSettlementTokenAbi,
     functionName: 'totalSupply',
+    blockNumber,
   });
   const { frozen } = await db
     .selectFrom('bank_locks')
@@ -95,9 +102,15 @@ async function compareBankBalance({ db, client, deployment }: Indexer): Promise<
   };
 }
 
-/** Writes one row per check and returns how many differ. Reports only; never corrects (prompt 8.5). */
-export async function reconcile(indexer: Indexer): Promise<number> {
-  const comparisons = [...(await compareParcels(indexer)), await compareBankBalance(indexer)];
+/**
+ * Writes one row per check and returns how many differ. Reports only; never corrects (prompt 8.5).
+ * Reads the chain at `syncedBlock`, the block the database reflects, so blocks mined meanwhile are not reported as drift.
+ */
+export async function reconcile(indexer: Indexer, syncedBlock: bigint): Promise<number> {
+  const comparisons = [
+    ...(await compareParcels(indexer, syncedBlock)),
+    await compareBankBalance(indexer, syncedBlock),
+  ];
   await indexer.db
     .insertInto('reconciliations')
     .values(

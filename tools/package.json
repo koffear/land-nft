@@ -6,7 +6,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "wiring": "tsx src/verify-wiring.ts",
-    "swarm-key": "tsx src/create-swarm-key.ts"
+    "swarm-key": "tsx src/create-swarm-key.ts",
+    "dev": "tsx src/dev.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -15,9 +16,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@land/db": "workspace:*",
-    "@land/domain": "workspace:*",
     "@land/chain": "workspace:*",
+    "@land/db": "workspace:*",
+    "@land/devstack": "workspace:*",
+    "@land/domain": "workspace:*",
     "@land/indexer": "workspace:*",
     "viem": "~2.58.14"
   }
