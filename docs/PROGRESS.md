@@ -80,9 +80,33 @@ Chưa chạy:
 - Test hợp đồng Solidity đầy đủ: hợp đồng không đổi từ giai đoạn 1.
 - `embedded-postgres` trên CI Linux, macOS: chưa push.
 
+## Giai đoạn 3. Indexer và mô phỏng — xong ngày 22/12/2026
+
+Đã làm:
+
+- `apps/indexer`: đọc log của bốn hợp đồng, xử lý mọi log của một giao dịch chuỗi trong một giao dịch CSDL theo `logIndex`, chống trùng theo `(chain_id, tx_hash, log_index)`, tiếp tục từ `sync_state`, dừng khi hash khối cuối đổi, ghi `UNMATCHED_EVENT` khi không ghép được. Bảng sự kiện có kiểu theo ABI: mỗi sự kiện có bộ xử lý hoặc lý do bỏ qua. Đối soát định kỳ người giữ, hạn chế, hash hồ sơ, tổng biên nhận (chỉ báo).
+- `apps/mock-gateway`: VNeID (trang chọn người mẫu, mã dùng một lần, kết quả có chữ ký), ngân hàng (tài khoản, phong tỏa, chi trả; ký `lock`/`payout` bằng khóa tài khoản Hardhat số 5; idempotency; callback HMAC có thử lại), LIS (thửa mẫu DEMO-0001..0005, ghi sổ lặp trả cùng số), thuế (tính theo tỷ lệ API truyền vào, miễn thuế ghi lý do). Route lỗi `/dev/faults` chỉ có khi `CHAIN_ID=31337`.
+- `packages/devstack`; `applyRate` trong `@land/domain`; chữ ký HMAC trong `@land/chain`; migration 0006 (`payouts.tax_notice_id`), 0007 (vai trò `land_api`, `land_indexer` cho quy tắc 1). W02.
+- Chỗ khác đặc tả: DECISIONS C01 (cập nhật), S09, S10, T13–T18.
+
+Lệnh đã chạy:
+
+| Lệnh                                                                                        | Kết quả                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                                                | Đạt: lint, format, typecheck, deps (0 vi phạm, 99 module), knip, W01, W02, W04, W05, W10, W12                                                                                                                                                                                                                                                                                                                                               |
+| `pnpm --filter @land/indexer test` (Hardhat node + PostgreSQL 16.16 thật), ba lần liên tiếp | 7/7 cả ba lần: kịch bản demo năm bước phản ánh đúng vào CSDL (bản ghi, người giữ, 9 bước trạng thái, khóa phong tỏa, 3 khoản chi, thuế đã nộp, kê biên ghi và gỡ, Giấy chứng nhận mới), không có `UNMATCHED_EVENT`; chạy lại vào CSDL mới theo từng bước cho ảnh chụp toàn bộ bảng y hệt; đọc lại khối đã xử lý không đổi gì; giao dịch quyết toán nhiều log; đối soát 0 lệch; gọi thẳng hợp đồng tạo `UNMATCHED_EVENT`; lệch khối thì dừng |
+| `pnpm --filter @land/mock-gateway test`                                                     | 11/11: gửi lặp cùng khóa không tạo lệnh thứ hai, chi trả lặp không chi hai lần, tổng phong tỏa bằng tổng biên nhận trên chuỗi, thiếu tiền, callback lặp, trễ, hết thời gian, từ chối, sai chữ ký, LIS, thuế, VNeID                                                                                                                                                                                                                          |
+| `pnpm --filter @land/db test`                                                               | 52/52 (thêm 3 test quyền `land_api`/`land_indexer`)                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pnpm test`                                                                                 | Đạt toàn bộ: domain 13, chain 10, db 52, devstack 1, indexer 7, mock-gateway 11, tools 16, contracts 115                                                                                                                                                                                                                                                                                                                                    |
+
+Chưa chạy:
+
+- Indexer và mock-gateway chạy như tiến trình dài (`pnpm dev`): chưa có `pnpm dev`, làm ở giai đoạn 4 khi có API.
+- Callback của mock-gateway tới API thật: API chưa có; test dùng máy chủ nhận giả có kiểm chữ ký.
+
 ## Việc tiếp theo
 
-Giai đoạn 3: indexer và `mock-gateway`, W02. Thêm tài khoản CSDL riêng cho indexer và API để chặn ghi `deals.state`, `holdings`, `parcels.token_id`, `parcels.record_version` từ API (quy tắc 1).
+Giai đoạn 4: API NestJS theo thứ tự auth, định danh, thửa đất, giao dịch, công chứng, thuế, đăng ký, còn lại; ma trận quyền, `docs/openapi.json`, W07; `pnpm dev`.
 
 ## Trở ngại đã biết
 

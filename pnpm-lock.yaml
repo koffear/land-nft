@@ -244,6 +244,37 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
+  apps/mock-gateway:
+    dependencies:
+      '@land/chain':
+        specifier: workspace:*
+        version: link:../../packages/chain
+      '@land/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      viem:
+        specifier: ~2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@land/devstack':
+        specifier: workspace:*
+        version: link:../../packages/devstack
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
   contracts:
     dependencies:
       '@land/chain':

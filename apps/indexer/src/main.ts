@@ -11,7 +11,7 @@ const env = readEnv(process.env);
 const file = fileURLToPath(import.meta.resolve(`@land/chain/deployments/${env.CHAIN_ID}.json`));
 const deployment = parseDeployment(JSON.parse(readFileSync(file, 'utf8')), file);
 const indexer = {
-  db: createDatabase(env.DATABASE_URL),
+  db: createDatabase(env.DATABASE_URL, 'land_indexer'),
   // No block-number cache: the head must be fresh on every poll.
   client: createPublicClient({ transport: http(env.RPC_URL), cacheTime: 0 }),
   deployment,

@@ -1,0 +1,24 @@
+{
+  "name": "@land/mock-gateway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@land/chain": "workspace:*",
+    "@land/domain": "workspace:*",
+    "viem": "~2.58.14",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@land/devstack": "workspace:*",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

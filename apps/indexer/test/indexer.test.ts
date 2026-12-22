@@ -39,18 +39,34 @@ let deployment: Deployment;
 let publicClient: PublicClient;
 let walletClient: WalletClient;
 let databaseCount = 0;
-let primary: Kysely<DB>;
+let primary: TestDatabase;
 let steps: Step[];
 let scenario: ReturnType<typeof createDemoScenario>;
 const blockAfterStep: bigint[] = [];
 
-async function freshDatabase(): Promise<Kysely<DB>> {
-  const name = `indexer_${databaseCount++}`;
-  await cluster.create(name, TEMPLATE);
-  return createDatabase(cluster.urlFor(name));
+/** The scenario writes as the API would, through land_api; the indexer writes through land_indexer. */
+interface TestDatabase {
+  app: Kysely<DB>;
+  indexer: Kysely<DB>;
 }
 
-const indexerFor = (db: Kysely<DB>) => ({ db, client: publicClient, deployment });
+async function freshDatabase(): Promise<TestDatabase> {
+  const name = `indexer_${databaseCount++}`;
+  await cluster.create(name, TEMPLATE);
+  return {
+    app: createDatabase(cluster.urlFor(name), 'land_api'),
+    indexer: createDatabase(cluster.urlFor(name), 'land_indexer'),
+  };
+}
+
+const indexerFor = ({ indexer }: TestDatabase) => ({
+  db: indexer,
+  client: publicClient,
+  deployment,
+});
+const destroy = async ({ app, indexer }: TestDatabase) => {
+  await Promise.all([app.destroy(), indexer.destroy()]);
+};
 
 /** Every table as sorted JSON rows without volatile columns. */
 async function snapshot(db: Kysely<DB>): Promise<Record<string, string[]>> {
@@ -85,7 +101,7 @@ beforeAll(async () => {
   steps = scenario.steps;
   primary = await freshDatabase();
   for (const step of steps) {
-    await step.app?.(primary);
+    await step.app?.(primary.app);
     await step.chain();
     const head = await publicClient.getBlockNumber();
     blockAfterStep.push(head);
@@ -94,7 +110,7 @@ beforeAll(async () => {
 }, SNAPSHOT_TIMEOUT_MS);
 
 afterAll(async () => {
-  await primary.destroy();
+  await destroy(primary);
   chain.stop();
   await cluster.stop();
 });
@@ -102,13 +118,13 @@ afterAll(async () => {
 describe('indexer trên chuỗi và CSDL thật', () => {
   it('phản ánh kịch bản demo vào CSDL', async () => {
     const { ID, actor } = scenario;
-    const unmatched = await primary
+    const unmatched = await primary.app
       .selectFrom('reconciliations')
       .select(['entity_id', 'db_value', 'source_value'])
       .where('scope', '=', 'UNMATCHED_EVENT')
       .execute();
     expect(unmatched).toEqual([]);
-    const parcel = await primary
+    const parcel = await primary.app
       .selectFrom('parcels')
       .selectAll()
       .where('land_code', '=', LAND_CODE)
@@ -116,7 +132,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
     expect(parcel.token_id).toBe('1');
     expect(parcel.record_version).toBe('2');
 
-    const holdings = await primary
+    const holdings = await primary.app
       .selectFrom('holdings')
       .select(['party_id', 'valid_to'])
       .orderBy('valid_from')
@@ -126,10 +142,10 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       [ID.buyer, true],
     ]);
 
-    const deal = await primary.selectFrom('deals').selectAll().executeTakeFirstOrThrow();
+    const deal = await primary.app.selectFrom('deals').selectAll().executeTakeFirstOrThrow();
     expect(deal.state).toBe('SETTLED');
     expect(deal.onchain_deal_id).toBe('1');
-    const transitions = await primary
+    const transitions = await primary.app
       .selectFrom('deal_transitions')
       .select('to_state')
       .orderBy('id')
@@ -146,7 +162,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       'SETTLED',
     ]);
 
-    const payouts = await primary
+    const payouts = await primary.app
       .selectFrom('payouts')
       .select(['beneficiary', 'amount', 'status'])
       .orderBy('amount')
@@ -156,7 +172,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       { beneficiary: 'TREASURY', amount: '60000000', status: 'CONFIRMED' },
       { beneficiary: 'SELLER', amount: '3000000000', status: 'CONFIRMED' },
     ]);
-    const notices = await primary
+    const notices = await primary.app
       .selectFrom('tax_notices')
       .select(['receipt_no', 'paid_at'])
       .orderBy('receipt_no')
@@ -166,28 +182,31 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       ['PAY-3', true],
     ]);
 
-    const seizure = await primary.selectFrom('restrictions').selectAll().executeTakeFirstOrThrow();
+    const seizure = await primary.app
+      .selectFrom('restrictions')
+      .selectAll()
+      .executeTakeFirstOrThrow();
     expect(seizure.imposed_tx).not.toBeNull();
     expect(seizure.lifted_tx).not.toBeNull();
     expect(seizure.lifted_by).toBe(ID.enforcer);
 
-    const current = await primary
+    const current = await primary.app
       .selectFrom('certificates')
       .select('id')
       .where('is_current', '=', true)
       .execute();
     expect(current).toEqual([{ id: ID.newCertificate }]);
-    const registration = await primary
+    const registration = await primary.app
       .selectFrom('registrations')
       .select('settle_tx')
       .executeTakeFirstOrThrow();
     expect(registration.settle_tx).not.toBeNull();
-    const notarization = await primary
+    const notarization = await primary.app
       .selectFrom('notarizations')
       .select('tx_hash')
       .executeTakeFirstOrThrow();
     expect(notarization.tx_hash).not.toBeNull();
-    const change = await primary
+    const change = await primary.app
       .selectFrom('change_requests')
       .selectAll()
       .executeTakeFirstOrThrow();
@@ -196,16 +215,16 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       ID.approver,
       '1',
     ]);
-    const locks = await primary.selectFrom('bank_locks').select('status').execute();
+    const locks = await primary.app.selectFrom('bank_locks').select('status').execute();
     expect(locks.map((row) => row.status)).toEqual(['LOCKED', 'LOCKED']);
-    const wallets = await primary
+    const wallets = await primary.app
       .selectFrom('wallets')
       .select('bind_tx')
       .where('address', '=', actor.buyer.toLowerCase())
       .executeTakeFirstOrThrow();
     expect(wallets.bind_tx).not.toBeNull();
 
-    const roleLogs = await primary
+    const roleLogs = await primary.app
       .selectFrom('audit_logs')
       .select('action')
       .where('action', '=', 'ROLE_GRANTED')
@@ -214,11 +233,11 @@ describe('indexer trên chuỗi và CSDL thật', () => {
   });
 
   it('xử lý cả giao dịch quyết toán nhiều log trong một transaction CSDL', async () => {
-    const { settle_tx: settleTx } = await primary
+    const { settle_tx: settleTx } = await primary.app
       .selectFrom('registrations')
       .select('settle_tx')
       .executeTakeFirstOrThrow();
-    const events = await primary
+    const events = await primary.app
       .selectFrom('chain_events')
       .select(['event_name', 'processed_at'])
       .where('tx_hash', '=', settleTx ?? '')
@@ -235,20 +254,20 @@ describe('indexer trên chuỗi và CSDL thật', () => {
     const replay = await freshDatabase();
     try {
       for (const [index, step] of steps.entries()) {
-        await step.app?.(replay);
+        await step.app?.(replay.app);
         await syncTo(indexerFor(replay), blockAfterStep[index] ?? 0n);
       }
-      expect(await snapshot(replay)).toEqual(await snapshot(primary));
+      expect(await snapshot(replay.app)).toEqual(await snapshot(primary.app));
     } finally {
-      await replay.destroy();
+      await destroy(replay);
     }
   });
 
   it('đọc lại các khối đã xử lý không đổi gì', async () => {
-    const before = await snapshot(primary);
-    await primary.deleteFrom('sync_state').execute();
+    const before = await snapshot(primary.app);
+    await primary.indexer.deleteFrom('sync_state').execute();
     await syncTo(indexerFor(primary), blockAfterStep.at(-1) ?? 0n);
-    const after = await snapshot(primary);
+    const after = await snapshot(primary.app);
     expect(after).toEqual(before);
   });
 
@@ -267,7 +286,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
     );
     await publicClient.waitForTransactionReceipt({ hash });
     await syncTo(indexerFor(primary), await publicClient.getBlockNumber());
-    const unmatched = await primary
+    const unmatched = await primary.app
       .selectFrom('reconciliations')
       .select(['source_value', 'matched'])
       .where('scope', '=', 'UNMATCHED_EVENT')

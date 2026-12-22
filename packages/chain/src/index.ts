@@ -22,3 +22,9 @@ export {
   parseDeployment,
   serializeDeployment,
 } from './deployment.js';
+export {
+  SIGNATURE_HEADER,
+  TIMESTAMP_HEADER,
+  signGatewayRequest,
+  verifyGatewayRequest,
+} from './gateway-signature.js';

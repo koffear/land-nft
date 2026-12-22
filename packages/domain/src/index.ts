@@ -8,7 +8,7 @@ export {
   dealStateFromChain,
 } from './deal-state.js';
 export { type EffectiveRule, selectEffectiveRule } from './legal-rule.js';
-export { formatVnd } from './money.js';
+export { applyRate, formatVnd } from './money.js';
 export {
   BLOCKING_RESTRICTIONS,
   RESTRICTION_FLAGS,
