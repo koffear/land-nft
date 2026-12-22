@@ -12,7 +12,7 @@ export async function signIn(page: Page, fullName: string, returnTo = '/') {
 
 /** Opens the sign dialog of `button`, checks the summary is there, signs with the demo account and waits for the indexer. */
 export async function sign(page: Page, button: string | RegExp) {
-  await page.getByRole('button', { name: button }).click();
+  await page.getByRole('button', { name: button, exact: typeof button === 'string' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Có hoàn tác được không')).toBeVisible();
   await dialog.getByRole('button', { name: 'Ký và gửi' }).click();

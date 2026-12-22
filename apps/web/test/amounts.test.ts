@@ -12,6 +12,7 @@ const notice = (payerRole: 'SELLER' | 'BUYER', amount: string) => ({
   dueDate: null,
   paidAt: null,
   noticeNo: 'TB-1',
+  documentId: null,
 });
 
 describe('số tiền cần phong tỏa', () => {

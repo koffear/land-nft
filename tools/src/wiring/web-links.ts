@@ -12,7 +12,7 @@ interface LinkSources {
 /** The only page a visitor reaches by typing the address. */
 const ENTRY_PAGES = new Set(['home']);
 
-function parsePaths(source: string): Map<string, string> {
+export function parsePaths(source: string): Map<string, string> {
   const block = /PATHS = \{([^}]*)\}/.exec(source)?.[1];
   if (block === undefined) throw new Error('không tìm thấy PATHS');
   return new Map(

@@ -5,6 +5,7 @@ import { Guard } from '../../app/Guard.js';
 import { formatDateTime, money } from '../../copy/format.js';
 import { DEAL_STATE_LABEL, OBLIGATION_LABEL, PARTY_ROLE_LABEL } from '../../copy/labels.js';
 import { Alert } from '../../ui/Alert.js';
+import { DocumentLink } from '../../ui/DocumentLink.js';
 import { Facts, PageHeader, Section, TechnicalDetails } from '../../ui/layout.js';
 import { QueryState } from '../../ui/QueryState.js';
 import { StatusBadge } from '../../ui/StatusBadge.js';
@@ -62,6 +63,30 @@ function Obligations({ deal }: { deal: DealView }) {
   );
 }
 
+/** The papers behind each step, for the parties and the staff handling the deal. */
+function Papers({ deal }: { deal: DealView }) {
+  const papers: (readonly [string, string])[] = [
+    ['Thỏa thuận đặt cọc', deal.termsDocId],
+    ...deal.notarizations.map(
+      (item) =>
+        [
+          `${item.kind === 'CANCELLATION' ? 'Văn bản hủy hợp đồng' : 'Hợp đồng đã công chứng'} số ${item.notarialNo}`,
+          item.documentId,
+        ] as const,
+    ),
+    ...deal.taxNotices.flatMap((notice) =>
+      notice.documentId && notice.noticeNo
+        ? [[`Thông báo thuế số ${notice.noticeNo}`, notice.documentId] as const]
+        : [],
+    ),
+  ];
+  return (
+    <Section title="Giấy tờ">
+      <Facts items={papers.map(([label, id]) => [label, <DocumentLink id={id} name={label} />])} />
+    </Section>
+  );
+}
+
 function Tracker({ deal }: { deal: DealView }) {
   return (
     <div className="space-y-6">
@@ -94,6 +119,7 @@ function Tracker({ deal }: { deal: DealView }) {
         <Parties deal={deal} />
       </div>
       <Obligations deal={deal} />
+      <Papers deal={deal} />
       <TechnicalDetails>
         <Facts
           items={[

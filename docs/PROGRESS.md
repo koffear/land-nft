@@ -160,9 +160,40 @@ Chưa chạy:
 - Kiểm tra độ tương phản bằng công cụ đo; màu chọn theo cặp đạt AA của skill.
 - Trang cán bộ ở 360 px ngoài các trang có trong kịch bản 1.
 
+## Giai đoạn 6. Toàn hệ thống — xong ngày 22/12/2026
+
+Đã làm:
+
+- Tám kịch bản E2E qua giao diện ở `e2e/tests` (kịch bản 2 và 5 trong `9-joint-deadline.spec.ts`, 4 và 6 trong `4-seizure.spec.ts`), trên seed demo 5 thửa. Kịch bản 5 tua giờ chuỗi nên chạy cuối.
+- Sửa nhờ chạy thật:
+  - Số công chứng, số hồ sơ trùng trả 500: lỗi trùng khóa duy nhất giờ là `409 CONFLICT` có câu tiếng Việt (T42).
+  - Cán bộ không thấy nút xác nhận khôi phục ví khi hết thời gian chờ (T43). Web dùng sai tên trạng thái `DONE`, nay một bảng trạng thái dùng chung cho hai trang.
+  - Tiêu đề hộp thoại trùng `id` làm sai tên đọc của hộp thoại; nay dùng `useId`.
+  - Kết quả tìm kiếm ở trang chủ là liên kết có mã thửa cho trình đọc màn hình.
+  - Sau khi quyết toán, phong tỏa ở ngân hàng chuyển “Đã giải tỏa” (T44).
+- Trang giao dịch có mục “Giấy tờ”, trang định danh có đơn khôi phục ví, tải về qua `GET /documents/:id` (T47).
+- Test API mới: thừa kế/tặng cho qua hai cán bộ (`TRANSFER_NON_SALE`), số công chứng trùng bị từ chối, ký duyệt lại dùng đúng `registryRef` đã lưu (D06), danh sách khôi phục báo `READY`.
+- W06, W08, W11 trong `pnpm check:wiring` (T45); `docs/TRACEABILITY.md` cho UC01–UC24.
+
+Lệnh đã chạy:
+
+| Lệnh                                      | Kết quả                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm test:e2e`, ba lần liền trên cùng mã | 13/13 mỗi lần (3,6 phút; 3,7 phút; 3,6 phút): bố cục 360/1280 px và bàn phím, tám kịch bản |
+| `pnpm check`                              | Đạt: lint, format, typecheck, deps (0 vi phạm, 342 module), knip, W01–W12                  |
+| `pnpm --filter @land/api test`            | 111/111, rồi `sale.test.ts` 11/11 sau khi thêm test ký duyệt lại                           |
+| `pnpm --filter @land/web test`            | 22/22                                                                                      |
+| `pnpm --filter @land/indexer test`        | 7/7                                                                                        |
+| `pnpm --filter @land/tools test`          | 26/26                                                                                      |
+
+Chưa chạy:
+
+- E2E trên Sepolia hoặc với MetaMask; chỉ chế độ demo trên Hardhat.
+- Trang cán bộ ở 360 px ngoài các trang có trong kịch bản.
+
 ## Việc tiếp theo
 
-Giai đoạn 6: các kịch bản E2E 2–8, chạy ba lần liền, W08, W11 (`docs/TRACEABILITY.md`).
+Giai đoạn 7: Slither, rà bảo mật, README, RUNBOOK, xóa mã thừa, `pnpm verify` từ bản clone sạch.
 
 ## Trở ngại đã biết
 

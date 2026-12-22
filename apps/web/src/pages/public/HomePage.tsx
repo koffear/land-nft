@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useApiQuery } from '../../api/queries.js';
 import { pathTo } from '../../app/paths.js';
 import { area } from '../../copy/format.js';
@@ -24,7 +24,6 @@ const STEPS = [
 ] as const;
 
 export function HomePage() {
-  const navigate = useNavigate();
   const [term, setTerm] = useState('');
   const [query, setQuery] = useState('');
   const results = useApiQuery(
@@ -82,12 +81,12 @@ export function HomePage() {
                       <span className="font-mono font-semibold">{parcel.landCode}</span> ·{' '}
                       {area(parcel.areaM2)}
                     </span>
-                    <Button
-                      variant="secondary"
-                      onClick={() => void navigate(pathTo('parcel', { code: parcel.landCode }))}
+                    <Link
+                      className="inline-flex min-h-11 items-center font-semibold text-accent underline"
+                      to={pathTo('parcel', { code: parcel.landCode })}
                     >
-                      Xem thửa
-                    </Button>
+                      Xem thửa <span className="sr-only">{parcel.landCode}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>

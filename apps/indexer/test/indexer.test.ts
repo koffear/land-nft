@@ -216,7 +216,7 @@ describe('indexer trên chuỗi và CSDL thật', () => {
       '1',
     ]);
     const locks = await primary.app.selectFrom('bank_locks').select('status').execute();
-    expect(locks.map((row) => row.status)).toEqual(['LOCKED', 'LOCKED']);
+    expect(locks.map((row) => row.status)).toEqual(['RELEASED', 'RELEASED']);
     const wallets = await primary.app
       .selectFrom('wallets')
       .select('bind_tx')

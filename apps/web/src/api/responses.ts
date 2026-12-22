@@ -116,6 +116,7 @@ export interface DealView {
   deposit: string;
   fundBy: string;
   notarizeBy: string;
+  termsDocId: string;
   parcel: { id: string; landCode: string; areaM2: string; landUseCode: string } | null;
   warnings: RestrictionKind[];
   myRoles: string[];
@@ -143,6 +144,7 @@ export interface DealView {
     dueDate: string | null;
     paidAt: string | null;
     noticeNo: string | null;
+    documentId: string | null;
   }[];
   notarizations: {
     kind: string;
@@ -150,6 +152,7 @@ export interface DealView {
     form: string;
     notarizedAt: string;
     onChain: boolean;
+    documentId: string;
   }[];
   registration: {
     id: string;
@@ -185,7 +188,7 @@ export interface PendingIdentity {
 
 export interface Recovery {
   id: string;
-  status: 'WAITING' | 'READY' | 'OBJECTED' | 'DONE';
+  status: 'WAITING' | 'READY' | 'OBJECTED' | 'COMPLETED' | 'CANCELLED';
   waitUntil: string;
   newWallet: string;
   evidenceDocId: string;
@@ -301,6 +304,7 @@ export interface ApiResponses {
   'POST /parcels/:id/share-grants': ShareGrant;
   'POST /auth/wallet/nonce': { message: string };
   'POST /documents': { id: string };
+  'GET /documents/:id': { id: string; kind: string; mime: string; contentBase64: string };
   'POST /deals/eligibility-check': Eligibility;
   'POST /deals': { id: string };
   'GET /deals': Page<DealSummary>;

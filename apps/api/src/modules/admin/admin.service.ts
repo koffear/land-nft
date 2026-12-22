@@ -3,11 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { bytesToHex } from 'viem';
 import { AuditService } from '../../core/audit.service.js';
 import { ChainService } from '../../core/chain.service.js';
+import { isForeignKeyViolation } from '../../core/database-errors.js';
 import { decodeCursor, page } from '../../core/pagination.js';
 import type { Principal } from '../../core/request.js';
 import { AdminRepository } from './admin.repository.js';
-
-const FOREIGN_KEY_VIOLATION = '23503';
 
 @Injectable()
 export class AdminService {
@@ -72,12 +71,7 @@ export class AdminService {
       });
       return { id };
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        error.code === FOREIGN_KEY_VIOLATION
-      )
+      if (isForeignKeyViolation(error))
         throw new DomainError('INVALID_INPUT', 'Không có người dùng hoặc tổ chức này');
       throw error;
     }

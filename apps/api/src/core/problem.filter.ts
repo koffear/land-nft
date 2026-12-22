@@ -1,6 +1,7 @@
 import { DomainError } from '@land/domain';
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import type { Response } from 'express';
+import { isUniqueViolation } from './database-errors.js';
 import { log } from './log.js';
 import type { ApiRequest } from './request.js';
 
@@ -21,6 +22,11 @@ export class ProblemFilter implements ExceptionFilter {
       status = error.getStatus();
       code = status === 404 ? 'NOT_FOUND' : status === 400 ? 'INVALID_INPUT' : 'HTTP_ERROR';
       title = status === 404 ? 'Không có đường dẫn này' : 'Yêu cầu không hợp lệ';
+    } else if (isUniqueViolation(error)) {
+      // Office numbers (notarial, dossier, notice, bank ref) are unique per office: a typo or a reuse, not a fault.
+      status = 409;
+      code = 'CONFLICT';
+      title = 'Số hiệu này đã dùng cho hồ sơ khác, kiểm tra lại số đã nhập';
     } else {
       log('error', 'Lỗi không xử lý được', {
         requestId: request.requestId,

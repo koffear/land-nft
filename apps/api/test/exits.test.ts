@@ -13,6 +13,8 @@ const notary = staff('notary');
 const arbiter = staff('arbiter');
 const enforcer = staff('enforcer');
 let jointParcel = '';
+/** Notarial number of the first contract; a second contract at the same office cannot reuse it. */
+let firstNotarialNo = '';
 
 beforeAll(async () => {
   [seller, coHolder, buyer] = [
@@ -32,6 +34,7 @@ describe('hủy hợp đồng đã công chứng', () => {
     await deal.act(coHolder.client, { action: 'CONSENT' });
     await deal.fund(buyer.client);
     await deal.notarize();
+    firstNotarialNo = `CC-${deal.id.slice(0, 8)}`;
     const document = await upload(notary, 'NOTARIAL_CANCELLATION', 'văn bản hủy hợp đồng');
     const tooMuch = await notary.call('POST /deals/:id/notarial-cancellation', {
       params: { id: deal.id },
@@ -155,6 +158,15 @@ describe('thửa đất thuộc quy hoạch', () => {
     expect(unread.body.code).toBe('WARNING_NOT_ACKNOWLEDGED');
     await deal.act(buyer.client, { action: 'PLACE_DEPOSIT', warningsAcknowledged: true });
     await deal.act(buyer.client, { action: 'FUND_BALANCE' });
+    const reused = await notary.call('POST /deals/:id/notarization', {
+      params: { id: deal.id },
+      body: {
+        notarialNo: firstNotarialNo,
+        form: 'PAPER',
+        documentId: await upload(notary, 'NOTARIZED_CONTRACT', 'hợp đồng trùng số'),
+      },
+    });
+    expect(reused.body.code).toBe('CONFLICT');
     await deal.notarize();
     await deal.payTaxes(seller.client, buyer.client);
     const registration = await deal.submitRegistration();

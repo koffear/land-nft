@@ -257,10 +257,15 @@ describe('mua bán qua ký quỹ', () => {
       params: { id: registration.id },
     });
     expect(self.body.code).toBe('SAME_PERSON');
-    await tx(
-      approver,
-      approver.ok('POST /registrations/:id/approve', { params: { id: registration.id } }),
-    );
+    const approve = () =>
+      approver.ok<{ txRequest: TxRequest }>('POST /registrations/:id/approve', {
+        params: { id: registration.id },
+      });
+    const first = await approve();
+    // The chain call was never sent (or failed): asking again reuses the LIS entry and its registryRef (D06).
+    const again = await approve();
+    expect(again.txRequest.args).toEqual(first.txRequest.args);
+    await tx(approver, Promise.resolve(again));
     expect((await deal(buyer.client)).state).toBe('SETTLED');
     const mine = await buyer.client.ok<{ landCode: string }[]>('GET /parcels/mine');
     expect(mine.map((item) => item.landCode)).toContain(LAND_CODE);

@@ -1,4 +1,6 @@
 import type { DealState, RestrictionKind } from '@land/domain';
+import type { Recovery } from '../api/responses.js';
+import type { Tone } from '../ui/tone.js';
 
 /** Plain words for each deal state, as a person following the deal would say it. */
 export const DEAL_STATE_LABEL: Record<DealState, string> = {
@@ -98,4 +100,12 @@ export const CHANGE_STATUS_LABEL: Record<string, string> = {
   SUBMITTED: 'Chờ ký duyệt',
   ONCHAIN_CONFIRMED: 'Đã duyệt',
   REJECTED: 'Bị từ chối',
+};
+
+export const RECOVERY_STATUS: Record<Recovery['status'], { tone: Tone; label: string }> = {
+  WAITING: { tone: 'waiting', label: 'Đang trong thời gian chờ phản đối' },
+  READY: { tone: 'info', label: 'Hết thời gian chờ, chờ cán bộ xác nhận' },
+  OBJECTED: { tone: 'danger', label: 'Đã bị phản đối' },
+  COMPLETED: { tone: 'ok', label: 'Đã thay ví' },
+  CANCELLED: { tone: 'info', label: 'Đã hủy' },
 };

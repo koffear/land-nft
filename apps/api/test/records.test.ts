@@ -267,6 +267,8 @@ describe('khôi phục ví', () => {
       .set({ wait_until: new Date(Date.now() - 1000) })
       .where('id', '=', request.id)
       .execute();
+    const ready = await officer.ok<{ id: string; status: string }[]>('GET /wallets/recoveries');
+    expect(ready.find((item) => item.id === request.id)?.status).toBe('READY');
     await tx(
       officer,
       officer.ok('POST /wallets/recovery/:id/advance', {
@@ -369,5 +371,36 @@ describe('cổng tích hợp', () => {
       notices: [],
     });
     expect((await post('POST /internal/tax/events', tax, stack.hmacSecret)).status).toBe(400);
+  });
+});
+
+describe('thừa kế, tặng cho', () => {
+  it('moves the record to the new holder through the two officers, with no money involved', async () => {
+    const approver = staff('land-approver');
+    const basis = await upload(officer, 'LEGAL_BASIS', 'văn bản thỏa thuận tặng cho');
+    const { id } = await officer.ok<{ id: string }>('POST /change-requests', {
+      body: {
+        kind: 'TRANSFER_NON_SALE',
+        parcelId: seizedParcel,
+        payload: {
+          holding: { form: 'SOLE', holders: [{ partyId: seller.partyId, representative: true }] },
+        },
+        legalBasisDocId: basis,
+      },
+    });
+    await tx(officer, officer.ok('POST /change-requests/:id/submit-tx', { params: { id } }));
+    await tx(
+      approver,
+      approver.ok('POST /change-requests/:id/decision-tx', {
+        params: { id },
+        body: { decision: 'APPROVE' },
+      }),
+    );
+    const holds = async (client: ApiClient) =>
+      (await client.ok<{ id: string }[]>('GET /parcels/mine')).some(
+        (item) => item.id === seizedParcel,
+      );
+    expect(await holds(seller.client)).toBe(true);
+    expect(await holds(heir.client)).toBe(false);
   });
 });

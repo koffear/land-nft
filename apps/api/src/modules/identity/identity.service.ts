@@ -55,9 +55,11 @@ export class IdentityService {
         'Xác nhận khôi phục ví',
         ip,
       );
+    const now = new Date();
     return rows.map((row) => ({
       id: row.id,
-      status: row.status,
+      // The window ends by the clock, not by a write; show it as ready so the officer gets the button.
+      status: row.status === 'WAITING' && row.wait_until <= now ? 'READY' : row.status,
       waitUntil: row.wait_until.toISOString(),
       newWallet: getAddress(row.new_address.trim()),
       evidenceDocId: row.evidence_doc,

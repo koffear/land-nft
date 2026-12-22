@@ -2,14 +2,11 @@ import { DomainError, RESTRICTION_FLAGS, type RestrictionKind } from '@land/doma
 import { Inject, Injectable } from '@nestjs/common';
 import type { TxRequest } from '@land/chain';
 import { ChainService } from '../../core/chain.service.js';
+import { isUniqueViolation } from '../../core/database-errors.js';
 import type { Principal } from '../../core/request.js';
 import { WalletDirectory } from '../../core/wallet-directory.js';
 import { DocumentsService } from '../documents/documents.service.js';
 import { RestrictionsRepository } from './restrictions.repository.js';
-
-const UNIQUE_VIOLATION = '23505';
-const isUniqueViolation = (error: unknown) =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === UNIQUE_VIOLATION;
 
 @Injectable()
 export class RestrictionsService {

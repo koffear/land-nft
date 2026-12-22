@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 
 interface DialogProps {
   open: boolean;
@@ -11,6 +11,7 @@ interface DialogProps {
 export function Dialog({ open, title, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<Element | null>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -25,7 +26,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
   return (
     <dialog
       ref={ref}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       onClose={() => {
         onClose();
         if (opener.current instanceof HTMLElement) opener.current.focus();
@@ -33,7 +34,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
       className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-0 text-ink backdrop:bg-ink/50"
     >
       <div className="space-y-4 p-5 sm:p-6">
-        <h2 id="dialog-title" className="text-xl font-semibold">
+        <h2 id={titleId} className="text-xl font-semibold">
           {title}
         </h2>
         {children}

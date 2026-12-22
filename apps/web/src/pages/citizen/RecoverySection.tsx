@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/client.js';
 import { useApiMutation, useApiQuery } from '../../api/queries.js';
 import { formatDateTime } from '../../copy/format.js';
+import { RECOVERY_STATUS } from '../../copy/labels.js';
 import { Alert } from '../../ui/Alert.js';
 import { Button } from '../../ui/Button.js';
 import { DocumentInput } from '../../ui/DocumentInput.js';
@@ -10,13 +11,6 @@ import { ErrorWithRetry, QueryState } from '../../ui/QueryState.js';
 import { StatusBadge } from '../../ui/StatusBadge.js';
 import { shortAddress } from '../../wallet/WalletPanel.js';
 import { useWallet } from '../../wallet/WalletProvider.js';
-
-const RECOVERY_STATUS = {
-  WAITING: { tone: 'waiting', label: 'Đang chờ hết thời gian phản đối' },
-  READY: { tone: 'info', label: 'Cán bộ đã xác nhận, chờ ghi nhận' },
-  OBJECTED: { tone: 'danger', label: 'Đã bị phản đối' },
-  DONE: { tone: 'ok', label: 'Đã thay ví' },
-} as const;
 
 /** Lost wallet: the new wallet proves itself, then a waiting period lets the real owner object. */
 export function RecoverySection() {

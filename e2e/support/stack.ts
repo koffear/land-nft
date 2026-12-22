@@ -1,10 +1,12 @@
 import type { World } from '@land/devstack';
+import type { Address } from 'viem';
 
 export interface E2EStack {
   apiUrl: string;
   rpcUrl: string;
   databaseUrl: string;
   world: World;
+  escrow: Address;
   /** Parcel id by land code, from the demo seed. */
   parcels: Record<string, string>;
 }

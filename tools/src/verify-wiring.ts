@@ -1,12 +1,15 @@
 import { repoRoot } from './repo-paths.js';
 import { generateDatabaseTypes } from '@land/db/dev';
 import { checkAbiSync } from './wiring/abi-sync.js';
+import { checkApiCallers } from './wiring/api-callers.js';
 import { checkApiRoutes } from './wiring/api-routes.js';
 import { checkContractErrors } from './wiring/contract-errors.js';
 import { checkEnumSync } from './wiring/enum-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
 import { checkEventCoverage } from './wiring/event-coverage.js';
 import { checkRoleSync } from './wiring/role-sync.js';
+import { checkTableUsage } from './wiring/table-usage.js';
+import { checkTraceabilityFile } from './wiring/traceability.js';
 import { checkWebLinks } from './wiring/web-links.js';
 
 interface WiringCheck {
@@ -47,9 +50,19 @@ const checks: WiringCheck[] = [
     },
   },
   {
+    code: 'W06',
+    title: 'Mỗi bảng được ít nhất một repository, bộ xử lý indexer hoặc seed dùng tới',
+    run: checkTableUsage,
+  },
+  {
     code: 'W07',
     title: 'Mỗi route API có trong openapi.json, có khai báo quyền và có test',
     run: checkApiRoutes,
+  },
+  {
+    code: 'W08',
+    title: 'Mỗi route API được web, mock-gateway hoặc e2e gọi, hoặc có lý do giữ lại',
+    run: checkApiCallers,
   },
   {
     code: 'W09',
@@ -60,6 +73,11 @@ const checks: WiringCheck[] = [
     code: 'W10',
     title: 'Biến môi trường trong mã, schema và .env.example là cùng một tập',
     run: checkEnvVars,
+  },
+  {
+    code: 'W11',
+    title: 'Mỗi use case UC01–UC24 có route, trang và test có thật trong TRACEABILITY.md',
+    run: checkTraceabilityFile,
   },
   {
     code: 'W12',

@@ -1,6 +1,6 @@
 import type { landEscrowAbi } from '@land/chain';
 import { setChainContext } from '@land/db';
-import { CLOSED_DEAL_STATES, type Holding, dealStateFromChain } from '@land/domain';
+import { CLOSED_DEAL_STATES, type DealState, type Holding, dealStateFromChain } from '@land/domain';
 import type { Address } from 'viem';
 import {
   type EventContext,
@@ -74,9 +74,18 @@ async function createPayouts(
 async function linkEvidence(
   context: EventContext,
   deal: Deal,
-  next: string,
+  next: DealState,
   evidenceDoc: string | undefined,
 ) {
+  // A closed deal has paid out or refunded every frozen amount, so no freeze stands any more.
+  if (CLOSED_DEAL_STATES.includes(next)) {
+    await context.trx
+      .updateTable('bank_locks')
+      .set({ status: 'RELEASED', released_at: context.blockTime })
+      .where('deal_id', '=', deal.id)
+      .where('status', '=', 'LOCKED')
+      .execute();
+  }
   if (next === 'SETTLED') {
     await context.trx
       .updateTable('registrations')

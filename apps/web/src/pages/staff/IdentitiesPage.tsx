@@ -3,6 +3,8 @@ import { useApiQuery } from '../../api/queries.js';
 import type { PendingIdentity, Recovery } from '../../api/responses.js';
 import { Guard } from '../../app/Guard.js';
 import { formatDateTime } from '../../copy/format.js';
+import { RECOVERY_STATUS } from '../../copy/labels.js';
+import { DocumentLink } from '../../ui/DocumentLink.js';
 import { Facts, PageHeader, Section } from '../../ui/layout.js';
 import { QueryState } from '../../ui/QueryState.js';
 import { StatusBadge } from '../../ui/StatusBadge.js';
@@ -42,29 +44,17 @@ function PendingItem({ item }: { item: PendingIdentity }) {
   );
 }
 
-const RECOVERY_TONE = {
-  WAITING: 'waiting',
-  READY: 'info',
-  OBJECTED: 'danger',
-  DONE: 'ok',
-} as const;
-const RECOVERY_LABEL = {
-  WAITING: 'Đang trong thời gian chờ phản đối',
-  READY: 'Hết thời gian chờ, có thể xác nhận',
-  OBJECTED: 'Bị phản đối',
-  DONE: 'Đã khôi phục',
-} as const;
-
 function RecoveryItem({ item }: { item: Recovery }) {
   return (
     <li className="space-y-3 py-4">
-      <StatusBadge tone={RECOVERY_TONE[item.status]} label={RECOVERY_LABEL[item.status]} />
+      <StatusBadge {...RECOVERY_STATUS[item.status]} />
       <Facts
         items={[
           ['Người yêu cầu', item.fullName],
           ['Ví mới', <span className="font-mono">{item.newWallet}</span>],
           ['Gửi lúc', formatDateTime(item.createdAt)],
           ['Hết thời gian chờ', formatDateTime(item.waitUntil)],
+          ['Đơn đề nghị', <DocumentLink id={item.evidenceDocId} name="don-de-nghi-khoi-phuc-vi" />],
         ]}
       />
       {item.status === 'READY' && (

@@ -37,6 +37,7 @@ export default async function globalSetup() {
       rpcUrl: stack.rpcUrl,
       databaseUrl: stack.databaseUrl,
       world,
+      escrow: stack.deployment.contracts.LandEscrow,
       parcels: seed.parcels,
     };
     // Playwright hands the global setup's environment to every worker.

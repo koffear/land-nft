@@ -46,7 +46,8 @@ export async function buyerPays(page: Page, dealPath: string, acknowledgeWarning
 
 export async function notarize(page: Page, dealPath: string) {
   await signIn(page, PEOPLE.notary, dealPath);
-  await page.getByLabel('Số công chứng', { exact: true }).fill('CC-E2E-001');
+  // One notary office cannot reuse a number, so each deal gets its own from the deal id in the path.
+  await page.getByLabel('Số công chứng', { exact: true }).fill(`CC-${dealPath.slice(-8)}`);
   await page.getByLabel(/Hợp đồng chuyển nhượng đã công chứng/).setInputFiles(pdfFile('hop-dong'));
   await expect(page.getByText('Đã lưu: hop-dong.pdf')).toBeVisible();
   await sign(page, 'Ghi nhận đã công chứng');
@@ -78,9 +79,10 @@ export async function payTaxes(page: Page, dealPath: string) {
 export async function submitRegistration(page: Page, dealPath: string) {
   const id = dealPath.split('/').at(-1) ?? '';
   await signIn(page, PEOPLE.landOfficer, `/can-bo/dang-ky/${id}`);
-  await page.getByLabel('Số hồ sơ đăng ký biến động').fill('HS-E2E-001');
-  await page.getByLabel('Số phát hành Giấy chứng nhận mới').fill('GCN-E2E-001');
-  await page.getByLabel('Số vào sổ').fill('VS-E2E-001');
+  const suffix = id.slice(-8);
+  await page.getByLabel('Số hồ sơ đăng ký biến động').fill(`HS-${suffix}`);
+  await page.getByLabel('Số phát hành Giấy chứng nhận mới').fill(`GCN-${suffix}`);
+  await page.getByLabel('Số vào sổ').fill(`VS-${suffix}`);
   await page.getByLabel('Ngày cấp').fill('2026-12-22');
   await sign(page, 'Trình kết quả đăng ký');
 }

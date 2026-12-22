@@ -11,6 +11,7 @@ export const deal = (overrides: Partial<DealView> = {}): DealView => ({
   deposit: '300000000',
   fundBy: '2026-12-29T03:00:00.000Z',
   notarizeBy: '2027-01-20T03:00:00.000Z',
+  termsDocId: '00000000-0000-4000-8000-000000000001',
   parcel: {
     id: '00000000-0000-4000-8000-00000000p001',
     landCode: '01001-12-345',
