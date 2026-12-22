@@ -1,0 +1,33 @@
+{
+  "name": "land-nft",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "deps": "depcruise --config .dependency-cruiser.cjs .",
+    "knip": "knip",
+    "check:wiring": "pnpm --filter @land/tools wiring",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm deps && pnpm knip && pnpm check:wiring",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "verify": "pnpm check && pnpm test && pnpm build",
+    "infra:up": "pnpm --filter @land/tools swarm-key && docker compose --env-file .env -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "knip": "^6.57.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "~8.76.0"
+  }
+}

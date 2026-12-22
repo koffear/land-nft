@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+artifacts/
+cache/
+playwright-report/
+test-results/
+*.log
+.env
+infra/kubo/swarm.key

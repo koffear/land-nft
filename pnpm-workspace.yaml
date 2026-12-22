@@ -1,0 +1,8 @@
+packages:
+  - contracts
+  - packages/*
+  - apps/*
+  - e2e
+  - tools
+allowBuilds:
+  esbuild: true
