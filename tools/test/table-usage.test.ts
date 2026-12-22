@@ -11,4 +11,8 @@ describe('W06 bảng được dùng', () => {
   it('does not count a table whose name is only a prefix of another', () => {
     expect(checkTables('CREATE TABLE deal (\n);', "selectFrom('deals')")).toHaveLength(1);
   });
+
+  it('does not count a string that only happens to equal the table name', () => {
+    expect(checkTables('CREATE TABLE roles (\n);', "{ kind: 'roles', roles }")).toHaveLength(1);
+  });
 });

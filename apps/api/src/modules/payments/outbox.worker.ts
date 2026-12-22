@@ -58,6 +58,7 @@ export class OutboxWorker implements OnApplicationBootstrap, OnApplicationShutdo
   /** Sends every queued order once; the same idempotency key on a retry can never make a second order. */
   async tick(): Promise<void> {
     await this.payments.schedulePayouts();
+    await this.repository.failLocksOfClosedDeals();
     for (const order of await this.repository.pendingOrders()) {
       const args = argsSchema.parse(order.args);
       try {

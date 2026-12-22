@@ -4,12 +4,15 @@ import { listSourceFiles, toRepoPath } from '../repo-paths.js';
 
 /** Code that reads or writes tables: API repositories and core services, indexer handlers, the seed. */
 const USERS = ['apps/api/src/', 'apps/indexer/src/', 'packages/db/src/'];
+const QUERY_CALLS =
+  'selectFrom|insertInto|updateTable|deleteFrom|innerJoin|leftJoin|rightJoin|fullJoin';
 
 export function checkTables(sql: string, code: string): string[] {
   const tables = [...sql.matchAll(/CREATE TABLE (\w+)/g)].map((match) => match[1] ?? '');
   return tables.flatMap((table) =>
-    // Kysely names a table as 'deals', 'deals as d' or in a column 'deals.id'.
-    new RegExp(`'${table}(?:'|\\.| as )`).test(code)
+    // A Kysely call naming the table ('deals' or 'deals as d'), or a column 'deals.id'.
+    // A bare string is not enough: `kind: 'roles'` in access.ts is not the roles table.
+    new RegExp(`(?:${QUERY_CALLS})\\(\\s*'${table}(?: as \\w+)?'|'${table}\\.\\w`).test(code)
       ? []
       : [`${table}: không repository, bộ xử lý indexer hay seed nào dùng bảng này`],
   );

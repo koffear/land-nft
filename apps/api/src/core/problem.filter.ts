@@ -27,6 +27,12 @@ export class ProblemFilter implements ExceptionFilter {
       status = 409;
       code = 'CONFLICT';
       title = 'Số hiệu này đã dùng cho hồ sơ khác, kiểm tra lại số đã nhập';
+      // Only the constraint name: the error detail would carry the duplicated values (rule 6).
+      log('warn', 'Trùng khóa duy nhất', {
+        requestId: request.requestId,
+        path: request.path,
+        constraint: error.constraint ?? null,
+      });
     } else {
       log('error', 'Lỗi không xử lý được', {
         requestId: request.requestId,

@@ -1,6 +1,8 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { randomUUID } from 'node:crypto';
+import { createDatabase } from '@land/db';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { upload } from '@land/devstack';
-import { anonymous, citizen, staff } from './support/actors.js';
+import { anonymous, citizen, stack, staff } from './support/actors.js';
 import { Deal, mint, tx } from './support/deals.js';
 
 const PRICE = 1_000_000_000n;
@@ -15,6 +17,49 @@ const enforcer = staff('enforcer');
 let jointParcel = '';
 /** Notarial number of the first contract; a second contract at the same office cannot reuse it. */
 let firstNotarialNo = '';
+const db = createDatabase(stack.databaseUrl);
+afterAll(() => db.destroy());
+
+/** Puts a lock order in the queue as if the bank had been down since before the deal closed. */
+async function queueLock(dealId: string): Promise<string> {
+  const buyerSide = await db
+    .selectFrom('deal_parties')
+    .select('party_id')
+    .where('deal_id', '=', dealId)
+    .where('role', '=', 'BUYER')
+    .executeTakeFirstOrThrow();
+  const bank = await db
+    .selectFrom('organizations')
+    .select('id')
+    .where('kind', '=', 'BANK')
+    .executeTakeFirstOrThrow();
+  const id = randomUUID();
+  await db.transaction().execute(async (trx) => {
+    await trx
+      .insertInto('bank_locks')
+      .values({
+        id,
+        deal_id: dealId,
+        bank_org_id: bank.id,
+        party_id: buyerSide.party_id,
+        purpose: 'BALANCE',
+        amount: '1',
+        bank_ref: `LOCK-${id}`,
+        account_enc: Buffer.from('khong-dung'),
+      })
+      .execute();
+    await trx
+      .insertInto('chain_outbox')
+      .values({
+        idempotency_key: `lock:${id}`,
+        contract: 'VNDSettlementToken',
+        method: 'lock',
+        args: JSON.stringify({}),
+      })
+      .execute();
+  });
+  return id;
+}
 
 beforeAll(async () => {
   [seller, coHolder, buyer] = [
@@ -26,7 +71,7 @@ beforeAll(async () => {
 });
 
 describe('hủy hợp đồng đã công chứng', () => {
-  it('waits for the co-holder, then refunds as the cancellation says', async () => {
+  it('waits for the co-holder, refunds as the cancellation says, then fails a lock still queued', async () => {
     const deal = await Deal.open(seller.client, buyer.wallet, jointParcel, PRICE, DEPOSIT);
     expect((await deal.view(coHolder.client)).nextSteps.map((step) => step.action)).toEqual([
       'CONSENT',
@@ -53,6 +98,26 @@ describe('hủy hợp đồng đã công chứng', () => {
       ['BUYER_REFUND', (PRICE - DEPOSIT).toString()],
       ['SELLER', DEPOSIT.toString()],
     ]);
+
+    const lock = await queueLock(deal.id);
+    await vi.waitFor(
+      async () => {
+        const [order, row] = await Promise.all([
+          db
+            .selectFrom('chain_outbox')
+            .select('status')
+            .where('idempotency_key', '=', `lock:${lock}`)
+            .executeTakeFirstOrThrow(),
+          db
+            .selectFrom('bank_locks')
+            .select('status')
+            .where('id', '=', lock)
+            .executeTakeFirstOrThrow(),
+        ]);
+        expect([order.status, row.status]).toEqual(['FAILED', 'FAILED']);
+      },
+      { timeout: 10_000, interval: 200 },
+    );
   });
 });
 

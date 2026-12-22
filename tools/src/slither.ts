@@ -42,6 +42,7 @@ try {
       throw new Error(
         `Không chạy được slither (pip install slither-analyzer solc-select): ${run.error.message}`,
       );
+    if (!run.stdout.trim()) throw new Error(`slither ${file} không in kết quả:\n${run.stderr}`);
     const report = JSON.parse(run.stdout) as {
       success: boolean;
       error: string | null;

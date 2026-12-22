@@ -1,4 +1,5 @@
 import type { DB } from '@land/db';
+import { CLOSED_DEAL_STATES } from '@land/domain';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Insertable, sql } from 'kysely';
 import { DATABASE, type Database } from '../../core/tokens.js';
@@ -92,6 +93,44 @@ export class PaymentsRepository {
           method: 'payout',
           args: JSON.stringify(args),
         })
+        .execute();
+    });
+  }
+
+  /**
+   * A lock still queued when its deal closed would freeze money that no later step releases,
+   * so it is failed before sending. An order the bank already took is left to its callback.
+   */
+  async failLocksOfClosedDeals(): Promise<void> {
+    await this.db.transaction().execute(async (trx) => {
+      const locks = await trx
+        .selectFrom('bank_locks')
+        .innerJoin('deals', 'deals.id', 'bank_locks.deal_id')
+        .select('bank_locks.id')
+        .where('bank_locks.status', '=', 'REQUESTED')
+        .where('deals.state', 'in', CLOSED_DEAL_STATES)
+        .execute();
+      if (locks.length === 0) return;
+      const dropped = await trx
+        .updateTable('chain_outbox')
+        .set({ status: 'FAILED', last_error: 'Giao dịch đã đóng trước khi gửi lệnh' })
+        .where('status', '=', 'PENDING')
+        .where(
+          'idempotency_key',
+          'in',
+          locks.map((lock) => `lock:${lock.id}`),
+        )
+        .returning('idempotency_key')
+        .execute();
+      if (dropped.length === 0) return;
+      await trx
+        .updateTable('bank_locks')
+        .set({ status: 'FAILED' })
+        .where(
+          'id',
+          'in',
+          dropped.map((order) => order.idempotency_key.slice('lock:'.length)),
+        )
         .execute();
     });
   }
