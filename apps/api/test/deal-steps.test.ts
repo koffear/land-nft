@@ -43,9 +43,12 @@ describe('nextSteps', () => {
     expect(actions({ state: 'TAX_NOTICED', sellerTaxDue: false }, 'SELLER')).not.toContain(
       'PAY_OBLIGATION',
     );
-    expect(actions({ state: 'TAX_NOTICED', sellerTaxDue: false }, 'BUYER')).toContain(
+    expect(actions({ state: 'TAX_NOTICED', sellerTaxDue: false }, 'BUYER')).toEqual([
+      'LOCK_FUNDS',
+      'APPROVE_FUNDS',
       'PAY_OBLIGATION',
-    );
+      'DISPUTE',
+    ]);
   });
 
   it('has nothing left once the deal is closed', () => {

@@ -2,10 +2,12 @@ import { repoRoot } from './repo-paths.js';
 import { generateDatabaseTypes } from '@land/db/dev';
 import { checkAbiSync } from './wiring/abi-sync.js';
 import { checkApiRoutes } from './wiring/api-routes.js';
+import { checkContractErrors } from './wiring/contract-errors.js';
 import { checkEnumSync } from './wiring/enum-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
 import { checkEventCoverage } from './wiring/event-coverage.js';
 import { checkRoleSync } from './wiring/role-sync.js';
+import { checkWebLinks } from './wiring/web-links.js';
 
 interface WiringCheck {
   code: string;
@@ -23,6 +25,11 @@ const checks: WiringCheck[] = [
     code: 'W02',
     title: 'Mỗi sự kiện của bốn hợp đồng có bộ xử lý trong indexer hoặc lý do bỏ qua',
     run: checkEventCoverage,
+  },
+  {
+    code: 'W03',
+    title: 'Mỗi lỗi tùy chỉnh của hợp đồng có mã ở domain và câu tiếng Việt ở web',
+    run: checkContractErrors,
   },
   {
     code: 'W04',
@@ -43,6 +50,11 @@ const checks: WiringCheck[] = [
     code: 'W07',
     title: 'Mỗi route API có trong openapi.json, có khai báo quyền và có test',
     run: checkApiRoutes,
+  },
+  {
+    code: 'W09',
+    title: 'Mỗi liên kết trên web trỏ tới một trang của router và mỗi trang có đường vào',
+    run: checkWebLinks,
   },
   {
     code: 'W10',

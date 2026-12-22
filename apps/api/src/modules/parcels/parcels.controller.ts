@@ -1,7 +1,7 @@
 import { cursorQuerySchema } from '@land/domain';
 import { Controller, Get, Inject, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 import { z } from 'zod';
-import { Authenticated, CurrentUser, Public } from '../../core/access.js';
+import { Authenticated, CurrentUser, Public, Roles } from '../../core/access.js';
 import type { ApiRequest, Principal } from '../../core/request.js';
 import { ParcelsService } from './parcels.service.js';
 
@@ -33,6 +33,16 @@ export class ParcelsController {
   @Authenticated()
   mine(@CurrentUser() principal: Principal) {
     return this.parcels.mine(principal);
+  }
+
+  @Get('staff/parcels/:code')
+  @Roles('ENFORCER', 'LAND_OFFICER', 'LAND_APPROVER')
+  staffDetail(
+    @CurrentUser() principal: Principal,
+    @Param('code') code: string,
+    @Req() request: ApiRequest,
+  ) {
+    return this.parcels.staffDetail(principal, code, request.ip);
   }
 
   @Get('parcels/:id')

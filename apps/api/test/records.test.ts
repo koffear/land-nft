@@ -45,6 +45,15 @@ describe('kê biên', () => {
         await signAndIndex(enforcer, signer, reply as never);
         return reply;
       });
+    const found = await enforcer.ok<{ id: string; restrictions: { kind: string }[] }>(
+      'GET /staff/parcels/:code',
+      { params: { code: 'DEMO-0005' } },
+    );
+    expect(found).toMatchObject({ id: seizedParcel, restrictions: [{ kind: 'SEIZURE' }] });
+    expect(
+      (await heir.client.call('GET /staff/parcels/:code', { params: { code: 'DEMO-0005' } })).body
+        .code,
+    ).toBe('ROLE_REQUIRED');
     const blocked = await anonymous().ok('GET /public/parcels/:code', {
       params: { code: 'DEMO-0005' },
     });
@@ -243,6 +252,11 @@ describe('khôi phục ví', () => {
       body: { message, signature, evidenceDocId: evidence },
     });
     expect(request.status).toBe('WAITING');
+    const own = await heir.client.ok<{ id: string; status: string }[]>('GET /wallets/recoveries');
+    expect(own).toEqual([expect.objectContaining({ id: request.id, status: 'WAITING' })]);
+    expect(await stranger.ok('GET /wallets/recoveries')).toEqual([]);
+    const queue = await officer.ok<{ id: string; newWallet: string }[]>('GET /wallets/recoveries');
+    expect(queue.find((item) => item.id === request.id)?.newWallet).toBe(replacement);
     const early = await officer.call('POST /wallets/recovery/:id/advance', {
       params: { id: request.id },
       body: { action: 'CONFIRM' },

@@ -28,6 +28,12 @@ export class AdminController {
     return this.admin.assign(principal, body);
   }
 
+  @Get('organizations')
+  @Roles('SYSTEM_ADMIN')
+  organizations() {
+    return this.admin.organizations();
+  }
+
   @Get('sync')
   @Roles('SYSTEM_ADMIN')
   sync() {

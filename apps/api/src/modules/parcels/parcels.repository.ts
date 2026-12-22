@@ -61,6 +61,14 @@ export class ParcelsRepository {
       .execute();
   }
 
+  idByCode(landCode: string) {
+    return this.db
+      .selectFrom('parcels')
+      .select('id')
+      .where('land_code', '=', landCode)
+      .executeTakeFirst();
+  }
+
   byId(id: string) {
     return this.db.selectFrom('parcels').selectAll().where('id', '=', id).executeTakeFirst();
   }

@@ -42,10 +42,17 @@ const action = (client: ApiClient, body: Record<string, unknown>) =>
       body,
     }),
   );
+/** The bank the person picks from the list the web shows; the demo has one escrow bank and one lender. */
+const escrowBank = async (client: ApiClient) => {
+  const banks = await client.ok<{ id: string; name: string }[]>('GET /banks');
+  const bank = banks.find((item) => item.id === stack.world.organizations.escrowBank);
+  if (!bank) throw new Error('Danh sách ngân hàng thiếu ngân hàng ký quỹ');
+  return bank.id;
+};
 const lock = async (client: ApiClient, purpose: string, amount: bigint) => {
   await client.ok('POST /deals/:id/lock-instructions', {
     params: { id: dealId },
-    body: { purpose, amount: amount.toString(), bankOrgId: stack.world.organizations.escrowBank },
+    body: { purpose, amount: amount.toString(), bankOrgId: await escrowBank(client) },
   });
   await eventually(
     () => deal(client),
@@ -167,8 +174,8 @@ describe('mua bán qua ký quỹ', () => {
       body: { action: 'PLACE_DEPOSIT' },
     });
     expect(wrongSide.status).toBe(403);
-    await lock(buyer.client, 'BALANCE', PRICE + BUYER_FEE);
-    await action(buyer.client, { action: 'APPROVE_FUNDS', amount: (PRICE + BUYER_FEE).toString() });
+    await lock(buyer.client, 'BALANCE', PRICE);
+    await action(buyer.client, { action: 'APPROVE_FUNDS', amount: PRICE.toString() });
     await action(buyer.client, { action: 'PLACE_DEPOSIT' });
     await action(buyer.client, { action: 'FUND_BALANCE' });
     expect((await deal(seller.client)).state).toBe('FUNDED');
@@ -218,6 +225,8 @@ describe('mua bán qua ký quỹ', () => {
     await lock(seller.client, 'SELLER_TAX', SELLER_TAX);
     await action(seller.client, { action: 'APPROVE_FUNDS', amount: SELLER_TAX.toString() });
     await action(seller.client, { action: 'PAY_OBLIGATION' });
+    await lock(buyer.client, 'BUYER_FEE', BUYER_FEE);
+    await action(buyer.client, { action: 'APPROVE_FUNDS', amount: BUYER_FEE.toString() });
     await action(buyer.client, { action: 'PAY_OBLIGATION' });
     expect((await deal(buyer.client)).state).toBe('TAX_PAID');
   });
@@ -238,6 +247,12 @@ describe('mua bán qua ký quỹ', () => {
       },
     );
     await signAndIndex(officer, signer, registration);
+    const submitted = await officer.ok<{
+      nextSteps: { action: string }[];
+      waitingFor: { actor: string }[];
+    }>('GET /deals/:id', { params: { id: dealId } });
+    expect(submitted.nextSteps.map((step) => step.action)).not.toContain('APPROVE_REGISTRATION');
+    expect(submitted.waitingFor.map((step) => step.actor)).toContain('LAND_APPROVER');
     const self = await officer.call('POST /registrations/:id/approve', {
       params: { id: registration.id },
     });

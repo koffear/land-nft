@@ -1,5 +1,5 @@
 import type { TxRequest } from '@land/chain';
-import { type ApiClient, eventually, signAndIndex, upload } from '@land/devstack';
+import { type ApiClient, eventually, mintParcel, signAndIndex, upload } from '@land/devstack';
 import { signer, stack, staff } from './actors.js';
 
 export interface DealView {
@@ -16,26 +16,13 @@ export interface DealView {
 export const tx = (client: ApiClient, reply: Promise<{ txRequest: TxRequest }>) =>
   reply.then((body) => signAndIndex(client, signer, body));
 
-/** The two-officer issue of a parcel record from the land information system. */
+/** Mints through the two officers, then checks the record reached the expected holder. */
 export async function mint(landCode: string, holder: ApiClient): Promise<string> {
-  const officer = staff('land-officer');
-  const basis = await upload(officer, 'LEGAL_BASIS', `căn cứ cấp bản ghi ${landCode}`);
-  const { id } = await officer.ok<{ id: string }>('POST /change-requests', {
-    body: { kind: 'MINT', landCode, legalBasisDocId: basis },
-  });
-  await tx(officer, officer.ok('POST /change-requests/:id/submit-tx', { params: { id } }));
-  const approver = staff('land-approver');
-  await tx(
-    approver,
-    approver.ok('POST /change-requests/:id/decision-tx', {
-      params: { id },
-      body: { decision: 'APPROVE' },
-    }),
-  );
-  const mine = await holder.ok<{ id: string; landCode: string }[]>('GET /parcels/mine');
-  const parcel = mine.find((item) => item.landCode === landCode);
-  if (!parcel) throw new Error(`Chưa thấy ${landCode} trong tài sản của người đứng tên`);
-  return parcel.id;
+  const id = await mintParcel(stack, stack.world, landCode);
+  const mine = await holder.ok<{ id: string }[]>('GET /parcels/mine');
+  if (!mine.some((item) => item.id === id))
+    throw new Error(`Chưa thấy ${landCode} trong tài sản của người đứng tên`);
+  return id;
 }
 
 export class Deal {
@@ -96,9 +83,9 @@ export class Deal {
     await this.act(client, { action: 'APPROVE_FUNDS', amount: amount.toString() });
   }
 
-  /** Buyer locks and pays the price plus `extra` (their fee), then deposit and balance. */
-  async fund(buyer: ApiClient, extra = 0n, acknowledge?: true): Promise<void> {
-    await this.lock(buyer, 'BALANCE', this.price + extra);
+  /** Buyer locks the price, then places the deposit and the balance. */
+  async fund(buyer: ApiClient, acknowledge?: true): Promise<void> {
+    await this.lock(buyer, 'BALANCE', this.price);
     await this.act(buyer, {
       action: 'PLACE_DEPOSIT',
       ...(acknowledge && { warningsAcknowledged: true }),
@@ -143,8 +130,12 @@ export class Deal {
     const sellerTax = BigInt(
       notices.taxNotices.find((notice) => notice.payerRole === 'SELLER')?.amount ?? '0',
     );
+    const buyerFee = BigInt(
+      notices.taxNotices.find((notice) => notice.payerRole === 'BUYER')?.amount ?? '0',
+    );
     await this.lock(seller, 'SELLER_TAX', sellerTax);
     await this.act(seller, { action: 'PAY_OBLIGATION' });
+    await this.lock(buyer, 'BUYER_FEE', buyerFee);
     await this.act(buyer, { action: 'PAY_OBLIGATION' });
   }
 

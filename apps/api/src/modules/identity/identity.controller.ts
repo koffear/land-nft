@@ -22,6 +22,12 @@ export class IdentityController {
     return this.identity.registerTx(principal, id);
   }
 
+  @Get('wallets/recoveries')
+  @Authenticated()
+  recoveries(@CurrentUser() principal: Principal, @Req() request: ApiRequest) {
+    return this.identity.recoveries(principal, request.ip);
+  }
+
   @Post('wallets/recovery')
   @Authenticated()
   recovery(

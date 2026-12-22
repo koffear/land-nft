@@ -46,9 +46,9 @@ function waitForExit(child: ChildProcess, label: string): Promise<void> {
   });
 }
 
-/** A fresh Hardhat node on a free port: deterministic addresses, so tests never share state. */
-export async function startChain(): Promise<LocalChain> {
-  const port = await freePort();
+/** A fresh Hardhat node, on a free port unless one is given: deterministic addresses, so tests never share state. */
+export async function startChain(fixedPort?: number): Promise<LocalChain> {
+  const port = fixedPort ?? (await freePort());
   const rpcUrl = `http://127.0.0.1:${port}`;
   const node = spawn(
     process.execPath,

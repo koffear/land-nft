@@ -3,7 +3,8 @@ import { basename, join } from 'node:path';
 import { listSourceFiles, toRepoPath } from '../repo-paths.js';
 
 const VITE_BUILTINS = new Set(['MODE', 'DEV', 'PROD', 'SSR', 'BASE_URL']);
-const TEST_FILE = /\.(test|spec)\.tsx?$/;
+// The e2e package is test code as a whole: its variables pass between Playwright processes, not into an app.
+const TEST_FILE = /(\.(test|spec)\.tsx?$)|([\\/]e2e[\\/])/;
 
 function captureAll(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));

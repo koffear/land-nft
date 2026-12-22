@@ -79,6 +79,31 @@ export class IdentityRepository {
       .executeTakeFirstOrThrow();
   }
 
+  /** Open requests, or one person's own when `partyId` is given. */
+  recoveries(partyId: string | null) {
+    return this.db
+      .selectFrom('wallet_recoveries')
+      .innerJoin('parties', 'parties.id', 'wallet_recoveries.party_id')
+      .select([
+        'wallet_recoveries.id',
+        'wallet_recoveries.party_id',
+        'wallet_recoveries.status',
+        'wallet_recoveries.wait_until',
+        'wallet_recoveries.new_address',
+        'wallet_recoveries.evidence_doc',
+        'wallet_recoveries.created_at',
+        'parties.full_name_enc',
+      ])
+      .$if(partyId === null, (query) =>
+        query.where('wallet_recoveries.status', 'in', ['WAITING', 'READY']),
+      )
+      .$if(partyId !== null, (query) =>
+        query.where('wallet_recoveries.party_id', '=', partyId ?? ''),
+      )
+      .orderBy('wallet_recoveries.created_at', 'desc')
+      .execute();
+  }
+
   recovery(id: string) {
     return this.db
       .selectFrom('wallet_recoveries')

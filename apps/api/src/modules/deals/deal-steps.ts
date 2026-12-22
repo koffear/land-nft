@@ -119,7 +119,14 @@ export function nextSteps(facts: DealFacts): Step[] {
               step('SELLER', 'PAY_OBLIGATION', 'Nộp thuế thu nhập cá nhân'),
             ]
           : []),
-        ...(facts.buyerFeeDue ? [step('BUYER', 'PAY_OBLIGATION', 'Nộp lệ phí trước bạ')] : []),
+        // The fee is known only from the notice, so the buyer locks it now, not with the price.
+        ...(facts.buyerFeeDue
+          ? [
+              step('BUYER', 'LOCK_FUNDS', 'Yêu cầu ngân hàng phong tỏa tiền lệ phí trước bạ'),
+              step('BUYER', 'APPROVE_FUNDS', 'Cho phép hệ thống ký quỹ nhận tiền lệ phí'),
+              step('BUYER', 'PAY_OBLIGATION', 'Nộp lệ phí trước bạ'),
+            ]
+          : []),
         step('NOTARY', 'NOTARIAL_CANCELLATION', 'Công chứng việc hủy hợp đồng'),
         ...disputes(),
       ];

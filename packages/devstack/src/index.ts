@@ -14,4 +14,13 @@ export {
   signAndIndex,
   upload,
 } from './client.js';
+export {
+  CITIZEN_ACCOUNT,
+  type Citizen,
+  DEMO_PARCELS,
+  type DemoSeed,
+  mintParcel,
+  registerCitizen,
+  seedDemo,
+} from './seed.js';
 export { ORGANIZATIONS, SPARE_ACCOUNT, STAFF, type World, buildWorld } from './world.js';

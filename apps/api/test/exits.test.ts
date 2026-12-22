@@ -147,7 +147,7 @@ describe('thửa đất thuộc quy hoạch', () => {
 
   it('takes no deposit until the buyer confirms reading the notice, and refunds on rejection', async () => {
     const deal = await Deal.open(seller.client, buyer.wallet, parcelId, PRICE, DEPOSIT);
-    await deal.lock(buyer.client, 'BALANCE', PRICE + PRICE / 100n);
+    await deal.lock(buyer.client, 'BALANCE', PRICE);
     const unread = await buyer.client.call('POST /deals/:id/tx-requests', {
       params: { id: deal.id },
       body: { action: 'PLACE_DEPOSIT' },

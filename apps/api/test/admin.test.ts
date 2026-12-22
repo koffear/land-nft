@@ -27,6 +27,10 @@ describe('quản trị', () => {
       body: { userId, organizationId: '00000000-0000-4000-8000-000000000000', roleCode: 'AUDITOR' },
     });
     expect(unknown.body.code).toBe('INVALID_INPUT');
+    const organizations = await admin.ok<{ id: string; kind: string }[]>(
+      'GET /admin/organizations',
+    );
+    expect(organizations.map((item) => item.id)).toContain(stack.world.organizations.operator);
     await admin.ok('POST /admin/staff-assignments', {
       body: {
         userId,

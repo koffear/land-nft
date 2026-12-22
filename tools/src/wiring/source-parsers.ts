@@ -30,6 +30,11 @@ export function parseSolidityRoles(source: string): Map<string, string> {
   return roles;
 }
 
+/** Names of `error Name(...);` declarations in a Solidity source. */
+export function parseSolidityErrors(source: string): string[] {
+  return [...source.matchAll(/^\s*error\s+([A-Z]\w*)\s*\(/gm)].map((match) => match[1] ?? '');
+}
+
 /** Values of `CREATE TYPE <name> AS ENUM (...)` plus later `ALTER TYPE <name> ADD VALUE`. */
 export function parseSqlEnum(sql: string, name: string): string[] {
   const body = new RegExp(`CREATE TYPE ${name} AS ENUM \\(([^)]*)\\)`).exec(sql)?.[1];

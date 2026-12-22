@@ -17,6 +17,16 @@ const MAX_OUTBOX_ATTEMPTS = 5;
 export class PaymentsRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
+  banks() {
+    return this.db
+      .selectFrom('organizations')
+      .select(['id', 'name'])
+      .where('kind', '=', 'BANK')
+      .where('is_active', '=', true)
+      .orderBy('name')
+      .execute();
+  }
+
   bank(id: string) {
     return this.db
       .selectFrom('organizations')

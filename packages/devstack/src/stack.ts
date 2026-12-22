@@ -18,6 +18,7 @@ const RECONCILE_INTERVAL_MS = 600_000;
 export interface StackOptions {
   apiPort?: number;
   gatewayPort?: number;
+  rpcPort?: number;
   webOrigin: string;
   apiRateLimits: boolean;
   featureListings: boolean;
@@ -45,7 +46,11 @@ export function hardhatKey(index: number): `0x${string}` {
 
 /** PostgreSQL, Hardhat, Kubo, then mock-gateway, indexer and api as child processes: no Docker (DECISIONS T19). */
 export async function startStack(options: StackOptions): Promise<Stack> {
-  const [cluster, chain, ipfs] = await Promise.all([startDevDatabase(), startChain(), startIpfs()]);
+  const [cluster, chain, ipfs] = await Promise.all([
+    startDevDatabase(),
+    startChain(options.rpcPort),
+    startIpfs(),
+  ]);
   const running: RunningApp[] = [];
   const stopAll = async () => {
     for (const app of running.reverse()) await app.stop();

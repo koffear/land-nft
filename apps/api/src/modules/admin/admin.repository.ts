@@ -52,6 +52,15 @@ export class AdminRepository {
       .executeTakeFirstOrThrow();
   }
 
+  organizations() {
+    return this.db
+      .selectFrom('organizations')
+      .select(['id', 'name', 'kind'])
+      .where('is_active', '=', true)
+      .orderBy('name')
+      .execute();
+  }
+
   syncState() {
     return this.db
       .selectFrom('sync_state')

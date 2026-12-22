@@ -11,3 +11,6 @@ infra/kubo/swarm.key
 
 # Local deployment addresses change on every fresh node
 packages/chain/src/deployments/31337.json
+
+# Playwright review screenshots
+e2e/screenshots/

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DOMAIN_ERRORS } from '@land/domain';
+import * as domain from '@land/domain';
 import { z } from 'zod';
 import { FEATURE_MODULES } from '../src/app.module.js';
 import {
@@ -25,7 +25,10 @@ const problem = {
     type: { type: 'string' },
     title: { type: 'string' },
     status: { type: 'integer' },
-    code: { type: 'string', enum: [...Object.keys(DOMAIN_ERRORS), 'INTERNAL', 'HTTP_ERROR'] },
+    code: {
+      type: 'string',
+      enum: [...Object.keys(domain.DOMAIN_ERRORS), 'INTERNAL', 'HTTP_ERROR'],
+    },
     detail: { type: 'object', additionalProperties: { type: 'string' } },
     requestId: { type: 'string' },
   },
@@ -90,13 +93,51 @@ const document = {
   paths,
   components: { schemas: { Problem: problem } },
 };
-const text = `${JSON.stringify(document, null, 2)}\n`;
+/** The web client's route table: the same routes, typed with the shared Zod schemas by their export name. */
+function schemaName(schema: z.ZodType | undefined): string | undefined {
+  return schema && Object.entries(domain).find(([, value]) => value === schema)?.[0];
+}
+
+function typeOf(schema: z.ZodType | undefined, unnamed: string): string {
+  if (!schema) return 'undefined';
+  const name = schemaName(schema);
+  return name ? `z.input<typeof schemas.${name}>` : unnamed;
+}
+
+function webRoutes(): string {
+  const entries = routes.map((route) => {
+    const names = [...route.path.matchAll(/:(\w+)/g)].map((match) => `${match[1] ?? ''}: string`);
+    return `  '${route.method} /${route.path.replace(/^\//, '')}': {
+    params: ${names.length > 0 ? `{ ${names.join('; ')} }` : 'Record<never, never>'};
+    query: ${typeOf(route.query, 'Record<string, string>')};
+    body: ${typeOf(route.body, 'Record<string, unknown>')};
+  };`;
+  });
+  return `// Sinh bởi apps/api/scripts/openapi.ts từ bảng route của API. Không sửa tay: chạy pnpm generate.
+import type * as schemas from '@land/domain';
+import type { z } from 'zod';
+
+export interface ApiRoutes {
+${entries.join('\n')}
+}
+`;
+}
+
+const outputs = [
+  { file: target, text: `${JSON.stringify(document, null, 2)}\n` },
+  {
+    file: fileURLToPath(new URL('../../web/src/api/routes.generated.ts', import.meta.url)),
+    text: webRoutes(),
+  },
+];
 if (process.argv.includes('--check')) {
-  if (readFileSync(target, 'utf8') !== text) {
-    console.error('docs/openapi.json cũ so với mã nguồn: chạy pnpm generate');
-    process.exitCode = 1;
+  for (const { file, text } of outputs) {
+    if (!existsSync(file) || readFileSync(file, 'utf8') !== text) {
+      console.error(`${file} cũ so với mã nguồn: chạy pnpm generate`);
+      process.exitCode = 1;
+    }
   }
 } else {
-  writeFileSync(target, text);
-  console.log(`Đã ghi ${routes.length} route vào ${target}`);
+  for (const { file, text } of outputs) writeFileSync(file, text);
+  console.log(`Đã ghi ${routes.length} route vào ${outputs.map(({ file }) => file).join(', ')}`);
 }

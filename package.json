@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @land/tools dev",
+    "demo:reset": "pnpm --filter @land/tools dev",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -17,6 +18,7 @@
     "check:wiring": "pnpm --filter @land/tools wiring",
     "check": "pnpm --filter @land/contracts build && pnpm lint && pnpm format:check && pnpm typecheck && pnpm deps && pnpm knip && pnpm check:wiring",
     "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @land/e2e test:e2e",
     "build": "pnpm -r --if-present build",
     "verify": "pnpm check && pnpm test && pnpm build",
     "infra:up": "pnpm --filter @land/tools swarm-key && docker compose --env-file .env -f infra/docker-compose.yml up -d",

@@ -42,6 +42,30 @@ export class IdentityService {
     @Inject(DocumentsService) private readonly documents: DocumentsService,
   ) {}
 
+  /** Land officers see every open request with the requester's name; a citizen sees only their own. */
+  async recoveries(principal: Principal, ip: string | undefined) {
+    const isOfficer = principal.roles.has('LAND_OFFICER');
+    if (!isOfficer && !principal.partyId) return [];
+    const rows = await this.repository.recoveries(isOfficer ? null : principal.partyId);
+    if (isOfficer && rows.length > 0)
+      await this.audit.readPersonalData(
+        principal,
+        'wallet_recoveries',
+        'list',
+        'Xác nhận khôi phục ví',
+        ip,
+      );
+    return rows.map((row) => ({
+      id: row.id,
+      status: row.status,
+      waitUntil: row.wait_until.toISOString(),
+      newWallet: getAddress(row.new_address.trim()),
+      evidenceDocId: row.evidence_doc,
+      createdAt: row.created_at.toISOString(),
+      fullName: this.vault.openText(row.full_name_enc),
+    }));
+  }
+
   async pending(principal: Principal, ip: string | undefined) {
     const rows = await this.repository.pending();
     for (const row of rows)

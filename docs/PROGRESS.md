@@ -130,9 +130,39 @@ Chưa chạy:
 - Dừng `pnpm dev` bằng Ctrl+C trong terminal tương tác: lúc kiểm tra, tiến trình bị `timeout` giết cứng nên các tiến trình con còn chạy và phải dừng tay.
 - Giới hạn tần suất trên API đang chạy thật: chỉ có unit test (T22).
 
+## Giai đoạn 5. Web — xong ngày 22/12/2026
+
+Đã làm:
+
+- `apps/web` (React 19, Vite 8, Tailwind 4, TanStack Query, react-hook-form, wagmi): đủ 23 trang của prompt 11.1. Thiết kế theo skill ui-ux-pro-max (phong cách tối giản cho cổng dịch vụ công, một màu nhấn `#0369A1`, nền sáng); bảng màu và cỡ chữ khai báo một lần trong `@theme` (T32).
+- Trang theo dõi giao dịch trả lời ba câu: tiền đang ở đâu, đất thuộc về ai, tôi phải làm gì và hạn khi nào. Chỉ hiện nút người xem dùng được ở trạng thái hiện tại. Mỗi lần ký có hộp tóm tắt: việc gì, số tiền, hậu quả, có hoàn tác được không. Kết quả đã xác nhận hiện ở vùng thông báo của trang và nhận focus.
+- Bốn trạng thái cho mọi trang dữ liệu; mỗi lỗi hợp đồng và mỗi mã lỗi API có câu tiếng Việt và việc nên làm. Tiền dạng `3.000.000.000 ₫`, giờ Việt Nam `dd/MM/yyyy HH:mm`. Trạng thái luôn có chữ và biểu tượng, không chỉ màu.
+- Chế độ demo ký bằng tài khoản Hardhat, chỉ khi `VITE_DEMO_MODE=true` và chain 31337; bản build thường không có mã demo (T36).
+- API thêm route cho web (T33), bước phong tỏa lệ phí ở `TAX_NOTICED` (T34), ẩn bước ký duyệt với chính người trình (T37). Bảng route của web sinh từ schema Zod (T35).
+- `pnpm dev` chạy thêm web ở cổng 5173 và seed 5 thửa demo (T40). W03 và W09 trong `pnpm check:wiring` (T38).
+- Khung E2E Playwright (T41), kiểm tra bố cục 360/1280 px và kịch bản 1.
+- Sửa nhờ chạy thật: thông báo mất mạng là tiếng Anh của trình duyệt; số Giấy chứng nhận hiện `undefined`; nút chọn tệp hiện chữ tiếng Anh; thông báo “Đã xong” biến mất cùng nút ký.
+
+Lệnh đã chạy:
+
+| Lệnh                                                                  | Kết quả                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                          | Đạt: lint, format, typecheck, deps (0 vi phạm, 324 module), knip, W01, W02, W03, W04, W05, W07, W09, W10, W12                                                                                                                                                                                                                                |
+| `pnpm --filter @land/web test`                                        | 22/22: trang theo dõi (ba câu trả lời, chỉ bước của người xem, cảnh báo quy hoạch chặn đặt cọc, tóm tắt trước khi ký, phong tỏa phần còn thiếu, số ước tính ghi rõ, lỗi có nút thử lại), chặn tự duyệt ở trang hồ sơ, biểu mẫu lập giao dịch, định tuyến, số tiền phong tỏa theo thông báo thuế, build không có mã demo (và có khi bật demo) |
+| `pnpm --filter @land/tools test`                                      | 20/20, có test W03 và W09 bắt được liên kết sai, tên trang sai, trang không có đường vào                                                                                                                                                                                                                                                     |
+| `pnpm --filter @land/api test`                                        | 110/110                                                                                                                                                                                                                                                                                                                                      |
+| `pnpm --filter @land/e2e exec playwright test` (bố cục và kịch bản 1) | Đạt: 11 trang công khai và người dân không tràn ngang ở 360 px và 1280 px; phím Tab tới liên kết bỏ qua; kịch bản 1 qua giao diện từ lập giao dịch tới sang tên, người trình không thấy nút ký duyệt, bên bán nhận 3.000.000.000 ₫, ngân sách nhận 60.000.000 ₫ và 15.000.000 ₫. Đã xem ảnh chụp ở 360 px                                    |
+| `pnpm dev`                                                            | Web trả 200 ở cổng 5173, API trả 5 thửa demo; dừng xong không còn tiến trình                                                                                                                                                                                                                                                                 |
+
+Chưa chạy:
+
+- Ví trình duyệt thật (MetaMask) trên Sepolia; chỉ chạy chế độ demo.
+- Kiểm tra độ tương phản bằng công cụ đo; màu chọn theo cặp đạt AA của skill.
+- Trang cán bộ ở 360 px ngoài các trang có trong kịch bản 1.
+
 ## Việc tiếp theo
 
-Giai đoạn 5: web (tra cứu, giao dịch, cổng cán bộ, quản trị), dùng skill ui-ux-pro-max; test web, kiểm tra ở 360 px và 1280 px, W03, W09. `@land/chain` cần lối vào chạy được trong trình duyệt (`hashing.ts`, `gateway-signature.ts` dùng `node:crypto`). Hardhat trong `pnpm dev` cần cổng cố định để ví trình duyệt kết nối.
+Giai đoạn 6: các kịch bản E2E 2–8, chạy ba lần liền, W08, W11 (`docs/TRACEABILITY.md`).
 
 ## Trở ngại đã biết
 

@@ -27,6 +27,10 @@ export class PaymentsService {
   ) {}
 
   /** The bank freezes the party's own money and mints receipts to their wallet; nothing moves yet. */
+  banks() {
+    return this.repository.banks();
+  }
+
   async requestLock(
     principal: Principal,
     dealId: string,

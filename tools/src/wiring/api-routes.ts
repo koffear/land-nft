@@ -29,15 +29,21 @@ export function checkApiRoutes(root: string): string[] {
   const openapi = JSON.parse(
     readFileSync(join(root, 'docs', 'openapi.json'), 'utf8'),
   ) as Parameters<typeof routesOf>[0];
-  const testDir = join(api, 'test');
-  const tests = readdirSync(testDir, { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.ts') && !GENERIC_TESTS.has(basename(name)))
-    .map((name) => readFileSync(join(testDir, name), 'utf8'))
-    .join('\n');
+  // The API tests also reach routes through @land/devstack helpers (registerCitizen, mintParcel), so those count.
+  const read = (dir: string) =>
+    readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.ts') && !GENERIC_TESTS.has(basename(name)))
+      .map((name) => readFileSync(join(dir, name), 'utf8'));
+  const tests = [
+    ...read(join(api, 'test')),
+    ...read(join(root, 'packages', 'devstack', 'src')),
+  ].join('\n');
   return routesOf(openapi).flatMap(({ route, declared }) => [
     ...(declared ? [] : [`${route}: thiếu x-access`]),
     ...(tests.includes(`'${route}'`)
       ? []
-      : [`${route}: chưa có test nào trong apps/api/test gọi route này`]),
+      : [
+          `${route}: chưa có test nào trong apps/api/test hay helper của @land/devstack gọi route này`,
+        ]),
   ]);
 }

@@ -12,3 +12,6 @@ allowBuilds:
   '@embedded-postgres/darwin-x64': true
   '@embedded-postgres/linux-x64': true
   '@embedded-postgres/windows-x64': true
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@7.0.25'
+  - '@vitejs/plugin-react@6.4.0'

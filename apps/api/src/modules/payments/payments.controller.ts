@@ -1,5 +1,14 @@
 import { lockInstructionSchema } from '@land/domain';
-import { Body, Controller, HttpCode, Inject, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { Authenticated, CurrentUser, Hmac } from '../../core/access.js';
 import type { Principal } from '../../core/request.js';
@@ -20,6 +29,13 @@ const bankEventSchema = z.object({
 @Controller()
 export class PaymentsController {
   constructor(@Inject(PaymentsService) private readonly payments: PaymentsService) {}
+
+  /** Banks are public bodies; the person picks where their money is frozen. */
+  @Get('banks')
+  @Authenticated()
+  banks() {
+    return this.payments.banks();
+  }
 
   @Post('deals/:id/lock-instructions')
   @Authenticated()

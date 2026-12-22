@@ -112,6 +112,13 @@ export class ParcelsService {
     return detail;
   }
 
+  /** Officers who act on a parcel know it by its land code, as written on the decision they apply. */
+  async staffDetail(principal: Principal, landCode: string, ip: string | undefined) {
+    const row = await this.repository.idByCode(landCode);
+    if (!row) throw new DomainError('NOT_FOUND', 'Không có thửa đất này');
+    return this.detail(principal, row.id, ip);
+  }
+
   /** Everything known about a parcel, names decrypted; callers filter it and record the read. */
   async fullRecord(id: string) {
     const parcel = await this.repository.byId(id);

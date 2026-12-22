@@ -259,6 +259,8 @@ export class DealsService {
       ...principal.roles.keys(),
       ...(isMortgagee ? ['MORTGAGEE'] : []),
     ]);
+    // Rule 7: whoever submitted the dossier sees the approval as someone else's step, not a button.
+    if (registration?.officer_id === principal.userId) actors.delete('LAND_APPROVER');
     return {
       id: deal.id,
       state: deal.state,

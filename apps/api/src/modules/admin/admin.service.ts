@@ -83,6 +83,10 @@ export class AdminService {
     }
   }
 
+  organizations() {
+    return this.repository.organizations();
+  }
+
   async sync() {
     const [head, state, counts] = await Promise.all([
       this.chain.client.getBlockNumber(),
