@@ -19,6 +19,7 @@ export class DocumentsRepository {
   }
 
   /** The uploader, any officer on duty, or a party of a deal the document belongs to. */
+  // shortcut: any staff role reads any document (each personal-data read is audited); scope by case once officers are assigned per case.
   async canRead(id: string, principal: Principal): Promise<boolean> {
     if (principal.roles.size > 0) return true;
     const partyId = principal.partyId ?? '00000000-0000-0000-0000-000000000000';

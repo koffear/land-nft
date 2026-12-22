@@ -112,7 +112,7 @@ contract LandRegistry is ERC721, AccessControl {
     function propose(Change calldata change) external onlyRole(OFFICER_ROLE) returns (uint256 proposalId) {
         if (change.legalBasisHash == bytes32(0)) revert InvalidInput();
         _validateCoHolders(change.coHolders);
-        uint64 version;
+        uint64 version = 0;
         if (change.kind == ChangeKind.MINT) {
             if (
                 change.tokenId != 0 || change.to == address(0) || change.landKey == bytes32(0)

@@ -7,7 +7,8 @@
     "test": "vitest run",
     "wiring": "tsx src/verify-wiring.ts",
     "swarm-key": "tsx src/create-swarm-key.ts",
-    "dev": "tsx src/dev.ts"
+    "dev": "tsx src/dev.ts",
+    "slither": "tsx src/slither.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

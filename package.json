@@ -16,6 +16,8 @@
     "deps": "depcruise --config .dependency-cruiser.cjs .",
     "knip": "knip",
     "check:wiring": "pnpm --filter @land/tools wiring",
+    "slither": "pnpm --filter @land/tools slither",
+    "coverage": "pnpm -r --workspace-concurrency=1 --filter \"./apps/*\" --filter \"./packages/*\" --filter ./tools test --coverage --coverage.reporter=text-summary && pnpm --filter @land/contracts coverage",
     "check": "pnpm --filter @land/contracts build && pnpm lint && pnpm format:check && pnpm typecheck && pnpm deps && pnpm knip && pnpm check:wiring",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter @land/e2e test:e2e",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "~5.1.2",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
     "knip": "^6.57.0",

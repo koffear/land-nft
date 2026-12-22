@@ -219,7 +219,7 @@ contract LandEscrow is AccessControl, ReentrancyGuard {
         deal.held = terms.deposit;
         _setState(dealId, deal, State.DEPOSITED, terms.termsHash);
         landRegistry.lockForDeal(terms.tokenId, dealId);
-        vndToken.safeTransferFrom(terms.buyer, address(this), terms.deposit);
+        vndToken.safeTransferFrom(msg.sender, address(this), terms.deposit);
     }
 
     function fundBalance(uint256 dealId) external nonReentrant {
@@ -230,7 +230,7 @@ contract LandEscrow is AccessControl, ReentrancyGuard {
         uint256 balance = terms.price - terms.deposit;
         deal.held += balance;
         _setState(dealId, deal, State.FUNDED, bytes32(0));
-        vndToken.safeTransferFrom(terms.buyer, address(this), balance);
+        vndToken.safeTransferFrom(msg.sender, address(this), balance);
     }
 
     /// @dev Only the lender registered on the parcel can commit, so nobody else can claim the payoff.
@@ -277,7 +277,7 @@ contract LandEscrow is AccessControl, ReentrancyGuard {
     function payObligation(uint256 dealId) external nonReentrant {
         Deal storage deal = _dealIn(dealId, State.TAX_NOTICED);
         TaxObligations storage tax = deal.tax;
-        uint256 amount;
+        uint256 amount = 0;
         if (msg.sender == deal.terms.seller) {
             if (tax.sellerPaid || tax.sellerTax == 0) revert InvalidInput();
             tax.sellerPaid = true;

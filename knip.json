@@ -1,12 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
+    ".": {
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
     "contracts": {
       "entry": ["scripts/{demo,deploy,grant-roles,export-abi}.ts"],
       "ignoreDependencies": ["@openzeppelin/contracts", "forge-std"]
     },
     "packages/db": {
       "ignoreDependencies": ["kysely-codegen"]
+    },
+    "tools": {
+      "ignoreBinaries": ["slither"]
     }
   }
 }
