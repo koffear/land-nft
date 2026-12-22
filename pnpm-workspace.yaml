@@ -5,4 +5,5 @@ packages:
   - e2e
   - tools
 allowBuilds:
+  '@foundry-rs/forge': false
   esbuild: true

@@ -14,12 +14,13 @@
     "deps": "depcruise --config .dependency-cruiser.cjs .",
     "knip": "knip",
     "check:wiring": "pnpm --filter @land/tools wiring",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm deps && pnpm knip && pnpm check:wiring",
+    "check": "pnpm --filter @land/contracts build && pnpm lint && pnpm format:check && pnpm typecheck && pnpm deps && pnpm knip && pnpm check:wiring",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
     "verify": "pnpm check && pnpm test && pnpm build",
     "infra:up": "pnpm --filter @land/tools swarm-key && docker compose --env-file .env -f infra/docker-compose.yml up -d",
-    "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down"
+    "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
+    "generate": "pnpm --filter @land/contracts abi"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

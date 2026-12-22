@@ -1,4 +1,5 @@
 import { repoRoot } from './repo-paths.js';
+import { checkAbiSync } from './wiring/abi-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
 
 interface WiringCheck {
@@ -8,6 +9,11 @@ interface WiringCheck {
 }
 
 const checks: WiringCheck[] = [
+  {
+    code: 'W01',
+    title: 'ABI trong @land/chain trùng với bản biên dịch của hợp đồng',
+    run: checkAbiSync,
+  },
   {
     code: 'W10',
     title: 'Biến môi trường trong mã, schema và .env.example là cùng một tập',

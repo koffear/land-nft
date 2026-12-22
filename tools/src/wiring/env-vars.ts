@@ -22,6 +22,11 @@ export function parseComposeVars(text: string): Set<string> {
   return new Set(captureAll(text, /\$\{([A-Z][A-Z0-9_]*)/g));
 }
 
+/** Hardhat 3 reads secrets through configVariable('NAME'), from the keystore or the environment. */
+export function parseConfigVariables(text: string): Set<string> {
+  return new Set(captureAll(text, /configVariable\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)/g));
+}
+
 export function parseCodeUsage(text: string): Set<string> {
   return new Set([
     ...captureAll(text, /process\.env\.([A-Z][A-Z0-9_]*)/g),
@@ -36,22 +41,31 @@ export interface EnvSources {
   example: ReadonlySet<string>;
   schema: ReadonlySet<string>;
   compose: ReadonlySet<string>;
+  hardhat: ReadonlySet<string>;
   /** Variable name mapped to the first file that reads it. */
   used: ReadonlyMap<string, string>;
 }
 
-export function compareEnvSources({ example, schema, compose, used }: EnvSources): string[] {
-  const declared = new Set([...schema, ...compose]);
+export function compareEnvSources({
+  example,
+  schema,
+  compose,
+  hardhat,
+  used,
+}: EnvSources): string[] {
+  const declared = new Set([...schema, ...compose, ...hardhat]);
   const problems: string[] = [];
   for (const name of example) {
     if (!declared.has(name)) {
-      problems.push(`${name} có trong .env.example nhưng không schema hay docker-compose nào dùng`);
+      problems.push(
+        `${name} có trong .env.example nhưng không schema, docker-compose hay hardhat.config nào dùng`,
+      );
     }
   }
   for (const name of declared) {
     if (!example.has(name)) {
       problems.push(
-        `${name} được khai báo trong schema hoặc docker-compose nhưng thiếu ở .env.example`,
+        `${name} được khai báo trong schema, docker-compose hoặc hardhat.config nhưng thiếu ở .env.example`,
       );
     }
   }
@@ -84,6 +98,7 @@ export function checkEnvVars(root: string): string[] {
     example: parseEnvExample(readIfExists(join(root, '.env.example'))),
     schema,
     compose: parseComposeVars(readIfExists(join(root, 'infra', 'docker-compose.yml'))),
+    hardhat: parseConfigVariables(readIfExists(join(root, 'contracts', 'hardhat.config.ts'))),
     used,
   });
 }

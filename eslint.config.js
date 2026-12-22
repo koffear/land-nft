@@ -31,6 +31,14 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafeCalls: [
+            { from: 'package', package: 'node:test', name: ['describe', 'it', 'test'] },
+          ],
+        },
+      ],
       'no-restricted-syntax': [
         'error',
         {

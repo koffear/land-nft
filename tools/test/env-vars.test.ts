@@ -3,6 +3,7 @@ import {
   compareEnvSources,
   parseCodeUsage,
   parseComposeVars,
+  parseConfigVariables,
   parseEnvExample,
   parseSchemaKeys,
 } from '../src/wiring/env-vars.js';
@@ -26,6 +27,11 @@ describe('env var parsers', () => {
     ).toEqual(new Set(['PG_PORT', 'PG_USER']));
   });
 
+  it('reads Hardhat configVariable names', () => {
+    const config = 'url: configVariable(\'SEPOLIA_RPC_URL\'), accounts: [configVariable("KEY")]';
+    expect(parseConfigVariables(config)).toEqual(new Set(['SEPOLIA_RPC_URL', 'KEY']));
+  });
+
   it('reads process.env and import.meta.env usage but skips Vite built-ins', () => {
     const code = "process.env.A; process.env['B']; import.meta.env.VITE_C; import.meta.env.DEV;";
     expect(parseCodeUsage(code)).toEqual(new Set(['A', 'B', 'VITE_C']));
@@ -38,6 +44,7 @@ describe('compareEnvSources', () => {
       example: new Set(['A', 'PG']),
       schema: new Set(['A']),
       compose: new Set(['PG']),
+      hardhat: new Set(),
       used: new Map([['A', 'apps/api/src/env.ts']]),
     });
     expect(problems).toEqual([]);
@@ -48,6 +55,7 @@ describe('compareEnvSources', () => {
       example: new Set(['STALE']),
       schema: new Set(['MISSING']),
       compose: new Set(),
+      hardhat: new Set(),
       used: new Map([['ROGUE', 'apps/api/src/main.ts']]),
     });
     expect(problems).toHaveLength(3);

@@ -1,0 +1,30 @@
+{
+  "name": "@land/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "typecheck": "hardhat build --quiet && tsc -p tsconfig.json",
+    "test": "hardhat test",
+    "coverage": "hardhat test solidity --coverage",
+    "coverage:branches": "forge coverage --report summary --no-match-coverage \"^test/\"",
+    "abi": "hardhat build --quiet && hardhat run scripts/export-abi.ts",
+    "demo": "hardhat run scripts/demo.ts",
+    "deploy:local": "hardhat run --network localhost scripts/deploy.ts && hardhat run --network localhost scripts/grant-roles.ts",
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "@foundry-rs/forge": "^1.7.1",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@types/node": "^22.20.8",
+    "forge-std": "github:foundry-rs/forge-std#v1.17.0",
+    "hardhat": "^3.25.0",
+    "typescript": "~6.0.3",
+    "viem": "^2.47.6"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1",
+    "@land/chain": "workspace:*",
+    "@land/domain": "workspace:*"
+  }
+}

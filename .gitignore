@@ -8,3 +8,6 @@ test-results/
 *.log
 .env
 infra/kubo/swarm.key
+
+# Local deployment addresses change on every fresh node
+packages/chain/src/deployments/31337.json

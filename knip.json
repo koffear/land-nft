@@ -1,3 +1,9 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json"
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "contracts": {
+      "entry": ["scripts/{demo,deploy,grant-roles,export-abi}.ts"],
+      "ignoreDependencies": ["@openzeppelin/contracts", "forge-std"]
+    }
+  }
 }
