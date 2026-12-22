@@ -3,4 +3,4 @@ pnpm-lock.yaml
 **/coverage
 **/artifacts
 **/cache
-packages/chain/src/abi
+**/*.generated.ts

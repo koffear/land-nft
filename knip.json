@@ -4,6 +4,9 @@
     "contracts": {
       "entry": ["scripts/{demo,deploy,grant-roles,export-abi}.ts"],
       "ignoreDependencies": ["@openzeppelin/contracts", "forge-std"]
+    },
+    "packages/db": {
+      "ignoreDependencies": ["kysely-codegen"]
     }
   }
 }

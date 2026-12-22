@@ -13,5 +13,9 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@land/db": "workspace:*",
+    "@land/domain": "workspace:*"
   }
 }

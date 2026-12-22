@@ -1,18 +1,13 @@
 import type { NetworkConnection } from 'hardhat/types/network';
-import { type Address, type Hex, parseAbi } from 'viem';
+import { type ContractName, ROLES, ROLE_CODES, type RoleCode } from '@land/domain';
+import { type Address, type Hex, keccak256, parseAbi, stringToBytes } from 'viem';
 
 type Viem = NetworkConnection['viem'];
 
-export interface RoleAssignments {
-  identityOfficers: Address[];
-  landOfficers: Address[];
-  landApprovers: Address[];
-  notaries: Address[];
-  taxOfficers: Address[];
-  escrowBanks: Address[];
-  restrictionAuthorities: Address[];
-  arbiters: Address[];
-}
+/** Person roles that hold contract roles; SYSTEM_ADMIN and AUDITOR hold none. */
+export const GRANTED_ROLE_CODES = ROLE_CODES.filter((code) => ROLES[code].onchain.length > 0);
+
+export type RoleAssignments = Record<RoleCode, readonly Address[]>;
 
 const accessControlAbi = parseAbi(['function grantRole(bytes32 role, address account)']);
 
@@ -32,79 +27,53 @@ export async function deployLandContracts(viem: Viem, admin: Address, treasury: 
 
 export type LandContracts = Awaited<ReturnType<typeof deployLandContracts>>;
 
-/** ESCROW_ROLE on the registry and the receipt token goes to LandEscrow and nobody else. */
+const roleHash = (role: string) => keccak256(stringToBytes(role));
+
+/**
+ * Grants follow @land/domain ROLES (W12 checks every listed role exists with that preimage).
+ * ESCROW_ROLE on the registry and the receipt token goes to LandEscrow and nobody else.
+ */
 export async function grantRoles(
   viem: Viem,
-  { identity, registry, vnd, escrow }: LandContracts,
-  assignments: RoleAssignments,
+  contracts: LandContracts,
+  assignments: Partial<RoleAssignments>,
   admin: Address,
 ): Promise<void> {
-  const plan: { contract: Address; role: Hex; accounts: readonly Address[] }[] = [
+  const addressOf: Record<ContractName, Address> = {
+    IdentityRegistry: contracts.identity.address,
+    LandRegistry: contracts.registry.address,
+    VNDSettlementToken: contracts.vnd.address,
+    LandEscrow: contracts.escrow.address,
+  };
+  const plan: { contract: Address; role: Hex; account: Address }[] = [
     {
-      contract: identity.address,
-      role: await identity.read.IDENTITY_ROLE(),
-      accounts: assignments.identityOfficers,
+      contract: addressOf.LandRegistry,
+      role: roleHash('ESCROW_ROLE'),
+      account: addressOf.LandEscrow,
     },
     {
-      contract: registry.address,
-      role: await registry.read.OFFICER_ROLE(),
-      accounts: assignments.landOfficers,
-    },
-    {
-      contract: registry.address,
-      role: await registry.read.APPROVER_ROLE(),
-      accounts: assignments.landApprovers,
-    },
-    {
-      contract: registry.address,
-      role: await registry.read.RESTRICTION_ROLE(),
-      accounts: assignments.restrictionAuthorities,
-    },
-    {
-      contract: registry.address,
-      role: await registry.read.ESCROW_ROLE(),
-      accounts: [escrow.address],
-    },
-    { contract: vnd.address, role: await vnd.read.BANK_ROLE(), accounts: assignments.escrowBanks },
-    { contract: vnd.address, role: await vnd.read.ESCROW_ROLE(), accounts: [escrow.address] },
-    {
-      contract: escrow.address,
-      role: await escrow.read.NOTARY_ROLE(),
-      accounts: assignments.notaries,
-    },
-    {
-      contract: escrow.address,
-      role: await escrow.read.TAX_ROLE(),
-      accounts: assignments.taxOfficers,
-    },
-    {
-      contract: escrow.address,
-      role: await escrow.read.OFFICER_ROLE(),
-      accounts: assignments.landOfficers,
-    },
-    {
-      contract: escrow.address,
-      role: await escrow.read.APPROVER_ROLE(),
-      accounts: assignments.landApprovers,
-    },
-    {
-      contract: escrow.address,
-      role: await escrow.read.ARBITER_ROLE(),
-      accounts: assignments.arbiters,
+      contract: addressOf.VNDSettlementToken,
+      role: roleHash('ESCROW_ROLE'),
+      account: addressOf.LandEscrow,
     },
   ];
+  for (const code of GRANTED_ROLE_CODES) {
+    for (const { contract, role } of ROLES[code].onchain) {
+      for (const account of assignments[code] ?? []) {
+        plan.push({ contract: addressOf[contract], role: roleHash(role), account });
+      }
+    }
+  }
 
   const wallet = await viem.getWalletClient(admin);
   const publicClient = await viem.getPublicClient();
-  for (const { contract, role, accounts } of plan) {
-    for (const account of accounts) {
-      const hash = await wallet.writeContract({
-        address: contract,
-        abi: accessControlAbi,
-        functionName: 'grantRole',
-        args: [role, account],
-      });
-      await publicClient.waitForTransactionReceipt({ hash });
-    }
+  for (const { contract, role, account } of plan) {
+    const hash = await wallet.writeContract({
+      address: contract,
+      abi: accessControlAbi,
+      functionName: 'grantRole',
+      args: [role, account],
+    });
+    await publicClient.waitForTransactionReceipt({ hash });
   }
 }

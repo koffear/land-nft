@@ -1,11 +1,14 @@
 import { repoRoot } from './repo-paths.js';
+import { generateDatabaseTypes } from '@land/db/dev';
 import { checkAbiSync } from './wiring/abi-sync.js';
+import { checkEnumSync } from './wiring/enum-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
+import { checkRoleSync } from './wiring/role-sync.js';
 
 interface WiringCheck {
   code: string;
   title: string;
-  run: (root: string) => string[];
+  run: (root: string) => string[] | Promise<string[]>;
 }
 
 const checks: WiringCheck[] = [
@@ -15,15 +18,35 @@ const checks: WiringCheck[] = [
     run: checkAbiSync,
   },
   {
+    code: 'W04',
+    title: 'State, ChangeKind và cờ hạn chế khớp giữa Solidity, CSDL và domain',
+    run: checkEnumSync,
+  },
+  {
+    code: 'W05',
+    title: 'Kiểu CSDL sinh tự động khớp lược đồ sau khi chạy hết migration',
+    run: async () => {
+      const { ok, output } = await generateDatabaseTypes('verify');
+      return ok
+        ? []
+        : [`${output.split('\n').at(-1) ?? output} — chạy pnpm --filter @land/db codegen`];
+    },
+  },
+  {
     code: 'W10',
     title: 'Biến môi trường trong mã, schema và .env.example là cùng một tập',
     run: checkEnvVars,
+  },
+  {
+    code: 'W12',
+    title: 'Vai trò trong seed, domain và trên chuỗi là một danh sách',
+    run: checkRoleSync,
   },
 ];
 
 let failed = 0;
 for (const check of checks) {
-  const problems = check.run(repoRoot);
+  const problems = await check.run(repoRoot);
   if (problems.length === 0) {
     console.log(`ĐẠT ${check.code} ${check.title}`);
     continue;

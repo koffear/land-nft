@@ -1,11 +1,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { LOCAL_ACCOUNT_INDEX, LOCAL_CHAIN_ID } from '@land/chain';
 import { type Address, isAddress } from 'viem';
-import type { RoleAssignments } from './deployment.js';
+import { GRANTED_ROLE_CODES, type RoleAssignments } from './deployment.js';
 
 export interface NetworkParams {
   treasury: Address;
-  roles: RoleAssignments;
+  roles: Partial<RoleAssignments>;
 }
 
 export interface DeploymentRecord {
@@ -18,17 +18,6 @@ export interface DeploymentRecord {
     LandEscrow: Address;
   };
 }
-
-const ROLE_KEYS: readonly (keyof RoleAssignments)[] = [
-  'identityOfficers',
-  'landOfficers',
-  'landApprovers',
-  'notaries',
-  'taxOfficers',
-  'escrowBanks',
-  'restrictionAuthorities',
-  'arbiters',
-];
 
 const deploymentsDir = new URL('../../packages/chain/src/deployments/', import.meta.url);
 
@@ -75,7 +64,7 @@ export function readDeployment(chainId: number): DeploymentRecord {
   };
 }
 
-/** Local chain: Hardhat accounts by index. LAND_OFFICER also registers identities (DECISIONS D07). */
+/** Local chain: Hardhat accounts by index (prompt section 14). */
 export function localNetworkParams(accounts: readonly Address[]): NetworkParams {
   const at = (index: number): Address => {
     const account = accounts[index];
@@ -86,14 +75,13 @@ export function localNetworkParams(accounts: readonly Address[]): NetworkParams 
   return {
     treasury: at(i.treasury),
     roles: {
-      identityOfficers: [at(i.landOfficer)],
-      landOfficers: [at(i.landOfficer)],
-      landApprovers: [at(i.landApprover)],
-      notaries: [at(i.notary)],
-      taxOfficers: [at(i.taxOfficer)],
-      escrowBanks: [at(i.escrowBank)],
-      restrictionAuthorities: [at(i.restrictionAuthority)],
-      arbiters: [at(i.arbiter)],
+      LAND_OFFICER: [at(i.landOfficer)],
+      LAND_APPROVER: [at(i.landApprover)],
+      NOTARY: [at(i.notary)],
+      TAX_OFFICER: [at(i.taxOfficer)],
+      BANK_OPS: [at(i.escrowBank)],
+      ENFORCER: [at(i.restrictionAuthority)],
+      ARBITER: [at(i.arbiter)],
     },
   };
 }
@@ -114,8 +102,8 @@ export function parseNetworkParams(json: unknown, source: string): NetworkParams
   if (typeof roles !== 'object' || roles === null)
     throw new Error(`${source}: "roles" phải là object`);
   const rolesRecord = new Map<string, unknown>(Object.entries(roles));
-  const parsed = {} as RoleAssignments;
-  for (const key of ROLE_KEYS) {
+  const parsed: Partial<RoleAssignments> = {};
+  for (const key of GRANTED_ROLE_CODES) {
     const list = rolesRecord.get(key);
     if (!Array.isArray(list) || list.length === 0) {
       throw new Error(`${source}: "roles.${key}" phải là danh sách địa chỉ, không được trống`);

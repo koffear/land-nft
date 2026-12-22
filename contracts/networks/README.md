@@ -6,19 +6,18 @@
 {
   "treasury": "0x…",
   "roles": {
-    "identityOfficers": ["0x…"],
-    "landOfficers": ["0x…"],
-    "landApprovers": ["0x…"],
-    "notaries": ["0x…"],
-    "taxOfficers": ["0x…"],
-    "escrowBanks": ["0x…"],
-    "restrictionAuthorities": ["0x…"],
-    "arbiters": ["0x…"]
+    "LAND_OFFICER": ["0x…"],
+    "LAND_APPROVER": ["0x…"],
+    "NOTARY": ["0x…"],
+    "TAX_OFFICER": ["0x…"],
+    "BANK_OPS": ["0x…"],
+    "ENFORCER": ["0x…"],
+    "ARBITER": ["0x…"]
   }
 }
 ```
 
-Mỗi danh sách phải có ít nhất một địa chỉ hợp lệ. `landOfficers` và `landApprovers` phải là những người khác nhau. `ESCROW_ROLE` không nằm trong file: script chỉ cấp vai trò này cho hợp đồng `LandEscrow` vừa triển khai.
+Khóa là mã vai trò trong `@land/domain` `ROLES`; script cấp các vai trò trên chuỗi tương ứng. Mỗi danh sách phải có ít nhất một địa chỉ hợp lệ. `LAND_OFFICER` và `LAND_APPROVER` phải là những người khác nhau. `ESCROW_ROLE` không nằm trong file: script chỉ cấp vai trò này cho hợp đồng `LandEscrow` vừa triển khai.
 
 ## Triển khai lên Sepolia
 

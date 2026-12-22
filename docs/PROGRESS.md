@@ -55,11 +55,36 @@ Chưa chạy:
 - Triển khai Sepolia (theo prompt mục 15, chỉ chuẩn bị script và hướng dẫn).
 - CI trên GitHub: chưa push.
 
+## Giai đoạn 2. Dữ liệu — xong ngày 22/12/2026
+
+Đã làm:
+
+- `@land/db`: 5 migration SQL thuần (node-pg-migrate) cho 40 bảng và khung nhìn `public_parcels` theo mục 7.1, 7.2; ràng buộc mục 7.3 bằng CHECK, chỉ mục duy nhất có điều kiện, EXCLUDE và trigger; kiểu sinh bằng `kysely-codegen` (`pnpm --filter @land/db codegen`); seed vai trò từ `@land/domain` và `legal_rules` theo mục 7.4; `withChainContext` cho indexer ghi `app.tx_hash`, `app.actor_id`, `app.evidence_doc`.
+- `@land/domain`: trạng thái giao dịch, loại thay đổi, cờ hạn chế, chín vai trò kèm vai trò trên chuỗi, chọn quy tắc pháp lý theo ngày.
+- Script cấp vai trò trên chuỗi sinh từ `ROLES` của `@land/domain` (DECISIONS S08).
+- W04, W05, W12 trong `pnpm check:wiring`. Chỗ khác đặc tả: DECISIONS S01–S08, T11, T12.
+
+Lệnh đã chạy:
+
+| Lệnh                                                                                       | Kết quả                                                                                                                                     |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                                                               | Đạt: lint, format, typecheck, deps (0 vi phạm, 59 module), knip, W01, W04, W05, W10, W12                                                    |
+| `pnpm --filter @land/db test` (PostgreSQL 16.16 thật)                                      | 49/49: mọi ràng buộc mục 7.3, luồng hợp lệ qua mọi trạng thái, seed, `public_parcels`, chuỗi băm `audit_logs` với 8 giao dịch ghi đồng thời |
+| `pnpm --filter @land/domain test`, `@land/tools`, `@land/chain`                            | 9/9, 14/14, 8/8                                                                                                                             |
+| `hardhat test nodejs`, `pnpm --filter @land/contracts demo` sau khi đổi cách cấp vai trò   | 2/2; demo đạt đủ 5 bước                                                                                                                     |
+| Cố ý làm sai: đổi tên ràng buộc mong đợi, tắt kiểm tra `REGISTERED` trong trigger          | 2 test báo lỗi đúng chỗ; khôi phục thì đạt                                                                                                  |
+| Cố ý làm sai: đảo thứ tự `change_kind`, sửa tay kiểu sinh ra, đổi tên vai trò trong domain | W04, W05, W12 lần lượt báo lỗi đúng tên; khôi phục thì đạt                                                                                  |
+
+Chưa chạy:
+
+- Test hợp đồng Solidity đầy đủ: hợp đồng không đổi từ giai đoạn 1.
+- `embedded-postgres` trên CI Linux, macOS: chưa push.
+
 ## Việc tiếp theo
 
-Giai đoạn 2: cơ sở dữ liệu (Kysely, migration SQL, ràng buộc mục 7.3), W04, W05, W12. Cần PostgreSQL 16.
+Giai đoạn 3: indexer và `mock-gateway`, W02. Thêm tài khoản CSDL riêng cho indexer và API để chặn ghi `deals.state`, `holdings`, `parcels.token_id`, `parcels.record_version` từ API (quy tắc 1).
 
 ## Trở ngại đã biết
 
-- Máy phát triển chưa có Docker, PostgreSQL hay WSL. Giai đoạn 2 cần PostgreSQL 16 thật.
+- Máy phát triển chưa có Docker, PostgreSQL hay WSL. Test dùng PostgreSQL thật qua `embedded-postgres` (T11); `pnpm dev` với Docker Compose chưa kiểm chứng được.
 - Thư mục dự án nằm trong OneDrive và có ký tự tiếng Việt, dấu cách trong đường dẫn. OneDrive đồng bộ cả `node_modules`, có thể chậm hoặc khóa file.

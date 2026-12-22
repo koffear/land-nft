@@ -56,12 +56,12 @@ describe('deployment scripts', () => {
     const valid = { treasury: account(i.treasury), roles };
     assert.deepEqual(parseNetworkParams(valid, 'f.json'), valid);
     assert.throws(
-      () => parseNetworkParams({ ...valid, roles: { ...roles, notaries: [] } }, 'f.json'),
-      /roles\.notaries/,
+      () => parseNetworkParams({ ...valid, roles: { ...roles, NOTARY: [] } }, 'f.json'),
+      /roles\.NOTARY/,
     );
     assert.throws(
-      () => parseNetworkParams({ ...valid, roles: { ...roles, arbiters: ['0x1234'] } }, 'f.json'),
-      /roles\.arbiters/,
+      () => parseNetworkParams({ ...valid, roles: { ...roles, ARBITER: ['0x1234'] } }, 'f.json'),
+      /roles\.ARBITER/,
     );
     assert.throws(() => parseNetworkParams({ roles }, 'f.json'), /treasury/);
   });
