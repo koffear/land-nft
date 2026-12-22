@@ -191,9 +191,38 @@ Chưa chạy:
 - E2E trên Sepolia hoặc với MetaMask; chỉ chế độ demo trên Hardhat.
 - Trang cán bộ ở 360 px ngoài các trang có trong kịch bản.
 
+## Giai đoạn 7. Hoàn thiện — xong ngày 22/12/2026
+
+Đã làm:
+
+- Slither 0.11.6 qua `pnpm slither` (`tools/src/slither.ts`), chạy trên bản sao `contracts/src` vì `foundry.toml` làm Slither gọi forge. Sửa hai phát hiện: `transferFrom` thành `safeTransferFrom` trong `LandEscrow`, khởi tạo rõ biến cục bộ. Bỏ qua `timestamp` có lý do ở `docs/SECURITY.md`. CI có job Slither riêng.
+- Test cho mười quy tắc, bảng ở `docs/SECURITY.md`; thêm test danh sách hàm ghi trạng thái của bốn hợp đồng (quy tắc 3) và test backend không giữ khóa (quy tắc 8).
+- README viết lại: chạy demo, phần thật và phần mô phỏng, số liệu kèm lệnh đo lại, giới hạn. `docs/RUNBOOK.md` cho bốn sự cố của mục 16.
+- Bản clone sạch không chạy được vì thư mục `packages/chain/src/deployments` bị git bỏ qua; script deploy giờ tự tạo thư mục.
+- Sửa sau rà soát:
+  - Lệnh phong tỏa còn trong hàng chờ khi giao dịch đã đóng bị đánh dấu thất bại thay vì gửi đi, vì không bước nào giải tỏa được nữa (test trong `exits.test.ts`).
+  - Lỗi trùng khóa duy nhất ghi nhật ký tên ràng buộc, không ghi giá trị.
+  - W06 chỉ tính bảng khi gặp trong lời gọi Kysely hoặc tên cột.
+
+Lệnh đã chạy trên bản clone sạch (commit `aba7f22`):
+
+| Lệnh                                     | Kết quả                                                                                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`         | Đạt                                                                                                                                           |
+| `pnpm verify`                            | Đạt: W01–W12; test hợp đồng 115, api 111, db 52, web 22, tools 28, chain 17, domain 13, mock-gateway 11, indexer 7, devstack 2; không bỏ test |
+| `pnpm test:e2e`, ba lần liền             | 13/13 mỗi lần (3,6 phút; 3,7 phút; 3,7 phút)                                                                                                  |
+| `pnpm dev`                               | Web lên ở cổng 5173; `GET /public/parcels/DEMO-0001/verify` báo có trên chuỗi, mã băm khớp                                                    |
+| `pnpm slither` (trên bản làm việc)       | Đạt, 0 phát hiện                                                                                                                              |
+| `pnpm --filter @land/contracts coverage` | 100% dòng ở bốn hợp đồng                                                                                                                      |
+
+Chưa chạy:
+
+- Job Slither trên GitHub Actions (chưa push).
+- Sepolia, MetaMask, `pnpm infra:up` với Docker.
+
 ## Việc tiếp theo
 
-Giai đoạn 7: Slither, rà bảo mật, README, RUNBOOK, xóa mã thừa, `pnpm verify` từ bản clone sạch.
+Dự án đã qua cổng của cả tám giai đoạn. Việc còn lại nằm ở mục “Giới hạn đã biết” của README.
 
 ## Trở ngại đã biết
 
