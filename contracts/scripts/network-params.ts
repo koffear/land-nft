@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   type Deployment,
   LOCAL_ACCOUNT_INDEX,
@@ -22,6 +22,8 @@ function deploymentFile(chainId: number): URL {
 
 export function writeDeployment(deployment: Deployment): URL {
   const file = deploymentFile(deployment.chainId);
+  // The local file is git-ignored, so a fresh clone has no deployments folder yet.
+  mkdirSync(deploymentsDir, { recursive: true });
   writeFileSync(file, serializeDeployment(deployment));
   return file;
 }
