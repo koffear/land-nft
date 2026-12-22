@@ -16,6 +16,9 @@
   },
   "dependencies": {
     "@land/db": "workspace:*",
-    "@land/domain": "workspace:*"
+    "@land/domain": "workspace:*",
+    "@land/chain": "workspace:*",
+    "@land/indexer": "workspace:*",
+    "viem": "~2.58.14"
   }
 }

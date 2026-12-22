@@ -432,6 +432,7 @@ export interface Payouts {
   deal_id: string;
   id: Generated<string>;
   status: Generated<PayoutStatus>;
+  tax_notice_id: string | null;
 }
 
 export interface PublicParcels {

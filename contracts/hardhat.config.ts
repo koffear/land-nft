@@ -14,6 +14,12 @@ export default defineConfig({
     },
   },
   networks: {
+    // Local node started by tools/devstack (pnpm dev, indexer and E2E tests); tests pass a free port.
+    devstack: {
+      type: 'http',
+      chainType: 'l1',
+      url: configVariable('DEVSTACK_RPC_URL', { default: 'http://127.0.0.1:8545' }),
+    },
     sepolia: {
       type: 'http',
       chainType: 'l1',

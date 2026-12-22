@@ -1,5 +1,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { LOCAL_ACCOUNT_INDEX, LOCAL_CHAIN_ID } from '@land/chain';
+import {
+  type Deployment,
+  LOCAL_ACCOUNT_INDEX,
+  LOCAL_CHAIN_ID,
+  parseDeployment,
+  serializeDeployment,
+} from '@land/chain';
 import { type Address, isAddress } from 'viem';
 import { GRANTED_ROLE_CODES, type RoleAssignments } from './deployment.js';
 
@@ -8,60 +14,24 @@ export interface NetworkParams {
   roles: Partial<RoleAssignments>;
 }
 
-export interface DeploymentRecord {
-  chainId: number;
-  startBlock: string;
-  contracts: {
-    IdentityRegistry: Address;
-    LandRegistry: Address;
-    VNDSettlementToken: Address;
-    LandEscrow: Address;
-  };
-}
-
 const deploymentsDir = new URL('../../packages/chain/src/deployments/', import.meta.url);
 
 function deploymentFile(chainId: number): URL {
   return new URL(`${chainId}.json`, deploymentsDir);
 }
 
-export function writeDeployment(record: DeploymentRecord): URL {
-  const file = deploymentFile(record.chainId);
-  writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+export function writeDeployment(deployment: Deployment): URL {
+  const file = deploymentFile(deployment.chainId);
+  writeFileSync(file, serializeDeployment(deployment));
   return file;
 }
 
-export function readDeployment(chainId: number): DeploymentRecord {
+export function readDeployment(chainId: number): Deployment {
   const file = deploymentFile(chainId);
   if (!existsSync(file)) {
     throw new Error(`Chưa triển khai trên chain ${chainId}. Chạy scripts/deploy.ts trước.`);
   }
-  const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  const where = `deployments/${chainId}.json`;
-  if (
-    typeof json !== 'object' ||
-    json === null ||
-    !('contracts' in json) ||
-    !('startBlock' in json)
-  ) {
-    throw new Error(`${where}: thiếu "contracts" hoặc "startBlock"`);
-  }
-  const contracts = json.contracts;
-  if (typeof contracts !== 'object' || contracts === null)
-    throw new Error(`${where}: sai cấu trúc`);
-  const addresses = new Map<string, unknown>(Object.entries(contracts));
-  const address = (name: keyof DeploymentRecord['contracts']) =>
-    requireAddress(addresses.get(name), `${where}: ${name}`);
-  return {
-    chainId,
-    startBlock: String(json.startBlock),
-    contracts: {
-      IdentityRegistry: address('IdentityRegistry'),
-      LandRegistry: address('LandRegistry'),
-      VNDSettlementToken: address('VNDSettlementToken'),
-      LandEscrow: address('LandEscrow'),
-    },
-  };
+  return parseDeployment(JSON.parse(readFileSync(file, 'utf8')), `deployments/${chainId}.json`);
 }
 
 /** Local chain: Hardhat accounts by index (prompt section 14). */

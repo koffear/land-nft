@@ -10,7 +10,7 @@
     "coverage:branches": "forge coverage --report summary --no-match-coverage \"^test/\"",
     "abi": "hardhat build --quiet && hardhat run scripts/export-abi.ts",
     "demo": "hardhat run scripts/demo.ts",
-    "deploy:local": "hardhat run --network localhost scripts/deploy.ts && hardhat run --network localhost scripts/grant-roles.ts",
+    "deploy:local": "hardhat run --network devstack scripts/deploy.ts && hardhat run --network devstack scripts/grant-roles.ts",
     "node": "hardhat node"
   },
   "devDependencies": {

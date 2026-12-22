@@ -18,3 +18,10 @@ export {
   restrictionsFromBitmask,
 } from './restriction.js';
 export { type ContractName, type OnchainRole, ROLES, ROLE_CODES, type RoleCode } from './roles.js';
+export {
+  type ChangePayload,
+  HOLDING_FORMS,
+  type Holding,
+  changePayloadSchema,
+  holdingSchema,
+} from './change-payload.js';

@@ -24,7 +24,7 @@ export function parseComposeVars(text: string): Set<string> {
 
 /** Hardhat 3 reads secrets through configVariable('NAME'), from the keystore or the environment. */
 export function parseConfigVariables(text: string): Set<string> {
-  return new Set(captureAll(text, /configVariable\(\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\)/g));
+  return new Set(captureAll(text, /configVariable\(\s*['"]([A-Z][A-Z0-9_]*)['"]/g));
 }
 
 export function parseCodeUsage(text: string): Set<string> {

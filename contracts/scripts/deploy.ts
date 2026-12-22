@@ -19,7 +19,7 @@ const contracts = await deployLandContracts(viem, deployer.account.address, trea
 
 const file = writeDeployment({
   chainId,
-  startBlock: startBlock.toString(),
+  startBlock,
   contracts: {
     IdentityRegistry: getAddress(contracts.identity.address),
     LandRegistry: getAddress(contracts.registry.address),

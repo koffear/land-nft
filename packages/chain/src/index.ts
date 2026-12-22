@@ -15,3 +15,10 @@ export {
   registryRef,
 } from './hashing.js';
 export { LOCAL_ACCOUNT_INDEX, LOCAL_CHAIN_ID, type LocalActor } from './local-accounts.js';
+export {
+  CONTRACT_NAMES,
+  type DeployedContract,
+  type Deployment,
+  parseDeployment,
+  serializeDeployment,
+} from './deployment.js';

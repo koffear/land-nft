@@ -8,7 +8,7 @@ import EmbeddedPostgres from 'embedded-postgres';
 const USER = 'land';
 const PASSWORD = 'local-test-only';
 
-function freePort(): Promise<number> {
+export function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const server = createServer();
     server.once('error', reject);

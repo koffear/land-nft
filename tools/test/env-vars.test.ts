@@ -28,7 +28,8 @@ describe('env var parsers', () => {
   });
 
   it('reads Hardhat configVariable names', () => {
-    const config = 'url: configVariable(\'SEPOLIA_RPC_URL\'), accounts: [configVariable("KEY")]';
+    const config =
+      'url: configVariable(\'SEPOLIA_RPC_URL\'), accounts: [configVariable("KEY", { default: "x" })]';
     expect(parseConfigVariables(config)).toEqual(new Set(['SEPOLIA_RPC_URL', 'KEY']));
   });
 

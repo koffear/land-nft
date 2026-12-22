@@ -3,6 +3,7 @@ import { generateDatabaseTypes } from '@land/db/dev';
 import { checkAbiSync } from './wiring/abi-sync.js';
 import { checkEnumSync } from './wiring/enum-sync.js';
 import { checkEnvVars } from './wiring/env-vars.js';
+import { checkEventCoverage } from './wiring/event-coverage.js';
 import { checkRoleSync } from './wiring/role-sync.js';
 
 interface WiringCheck {
@@ -16,6 +17,11 @@ const checks: WiringCheck[] = [
     code: 'W01',
     title: 'ABI trong @land/chain trùng với bản biên dịch của hợp đồng',
     run: checkAbiSync,
+  },
+  {
+    code: 'W02',
+    title: 'Mỗi sự kiện của bốn hợp đồng có bộ xử lý trong indexer hoặc lý do bỏ qua',
+    run: checkEventCoverage,
   },
   {
     code: 'W04',
