@@ -215,9 +215,18 @@ Lệnh đã chạy trên bản clone sạch (commit `aba7f22`):
 | `pnpm slither` (trên bản làm việc)       | Đạt, 0 phát hiện                                                                                                                              |
 | `pnpm --filter @land/contracts coverage` | 100% dòng ở bốn hợp đồng                                                                                                                      |
 
+CI trên GitHub Actions (https://github.com/koffear/land-nft/actions), lần đầu lỗi ở hai máy và đã sửa:
+
+- Windows: `postgres` không chạy dưới tài khoản quản trị của máy CI; nay bật, tắt bằng `pg_ctl` (T48).
+- macOS: ESLint hết bộ nhớ trên máy 7 GB, tái hiện được ở máy phát triển với trần 1,5 GB; nay chạy với 4 GB (T49).
+
+| Lần chạy                               | Kết quả                                                                                      |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 51210841940 (nhánh thử, cùng hai sửa)  | `pnpm check` và `pnpm test` đạt trên Windows và macOS                                        |
+| 51213066440 (`main`, commit `344e14a`) | Ubuntu, Windows, Slither đạt; macOS bị hủy vì GitHub không có máy (“not acquired by Runner”) |
+
 Chưa chạy:
 
-- Job Slither trên GitHub Actions (chưa push).
 - Sepolia, MetaMask, `pnpm infra:up` với Docker.
 
 ## Việc tiếp theo
